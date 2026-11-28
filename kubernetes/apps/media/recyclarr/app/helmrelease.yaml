@@ -23,17 +23,11 @@ spec:
       recyclarr:
         annotations:
           reloader.stakater.com/auto: "true"
-        type: cronjob
-        cronjob:
-          schedule: "@daily"
-          failedJobsHistory: 1
-          successfulJobsHistory: 0
-          timeZone: &timeZone "America/Los_Angeles"
+        # v9 runs a long-lived server that syncs on server.schedule.cron in
+        # settings.yml. The state on the PVC must have a single owner.
+        strategy: Recreate
         containers:
           app:
-            args:
-              - "sync"
-              # - "--preview"
             image:
               repository: ghcr.io/recyclarr/recyclarr
               tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
@@ -41,15 +35,51 @@ spec:
               # https://github.com/Radarr/Radarr/issues/7030#issuecomment-1039689518
               # https://github.com/dotnet/runtime/issues/9336
               COMPlus_EnableDiagnostics: "0"
-              TZ: *timeZone
+              # The schedule is evaluated in this time zone.
+              TZ: America/Los_Angeles
+              # Guide clones and caches only cost a re-download, so they stay
+              # off the PVC. State keeps its v8 location, /config/state.
+              RECYCLARR_DATA_DIR: /data
             envFrom:
+              # RADARR_API_KEY, SONARR_API_KEY and RECYCLARR_API_KEY.
               - secretRef:
                   name: recyclarr-secret
+            ports:
+              - name: management
+                containerPort: &managementPort 7983
+            probes:
+              # The server listens only after the first guide download.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: *managementPort
+                  periodSeconds: 2
+                  failureThreshold: 150
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: *managementPort
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *managementPort
+                  periodSeconds: 5
+            # Upstream measured a Sonarr and Radarr sync peaking near 280Mi.
             resources:
               limits:
-                memory: 256Mi
+                memory: 512Mi
               requests:
                 cpu: 10m
+                memory: 256Mi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -73,14 +103,15 @@ spec:
           - path: /config/recyclarr.yml
             subPath: recyclarr.yml
             readOnly: true
+          - path: /config/settings.yml
+            subPath: settings.yml
+            readOnly: true
       tmpfs:
         type: emptyDir
         advancedMounts:
           recyclarr:
             app:
-              - path: /config/logs
-                subPath: logs
-              - path: /config/repositories
-                subPath: repositories
+              - path: /data
+                subPath: data
               - path: /tmp
                 subPath: tmp
