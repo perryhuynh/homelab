@@ -16,6 +16,8 @@ spec:
       handshakeTimeout: 15s
     accessLog:
       attributes:
+        remove:
+          - mcp.session.id
         add:
           # src.addr is the LAN client, or the Tailscale connector pod for remote
           # clients, so the user-agent is what tells MCP callers apart
