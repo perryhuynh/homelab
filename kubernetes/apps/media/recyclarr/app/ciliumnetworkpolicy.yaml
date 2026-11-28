@@ -5,18 +5,14 @@ kind: CiliumNetworkPolicy
 metadata:
   name: recyclarr
 spec:
-  description: The recyclarr server only syncs TRaSH guides into Sonarr and Radarr
+  description: The daily recyclarr job only syncs TRaSH guides into Sonarr and Radarr
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: recyclarr
+  # No listeners. The sync's private server binds to loopback. An empty rule
+  # keeps ingress in default deny.
   ingress:
-    # Kubelet probes on the management port. Nothing calls the API port.
-    - fromEntities:
-        - host
-      toPorts:
-        - ports:
-            - port: "7983"
-              protocol: TCP
+    - {}
   egress:
     - toEndpoints:
         - matchLabels:
