@@ -5,8 +5,26 @@ kind: AgentgatewayParameters
 metadata:
   name: mcp
 spec:
+  deployment:
+    spec:
+      replicas: 2
+      template:
+        spec:
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  matchLabelKeys:
+                    - pod-template-hash
+                  labelSelector:
+                    matchLabels:
+                      gateway.networking.k8s.io/gateway-name: mcp
+  podDisruptionBudget:
+    spec:
+      minAvailable: 1
   service:
     spec:
-      # BGP advertises the IP only from the node running the proxy, so LAN
-      # traffic arrives there directly instead of being forwarded between nodes.
+      # BGP advertises the VIP from nodes with a ready proxy, so traffic reaches
+      # a local endpoint without being forwarded to another node.
       externalTrafficPolicy: Local
+      allocateLoadBalancerNodePorts: false
