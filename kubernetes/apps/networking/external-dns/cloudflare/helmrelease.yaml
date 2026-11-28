@@ -21,6 +21,11 @@ spec:
   values:
     fullnameOverride: *app
     provider: cloudflare
+    # Query the API hostname first so Cilium learns its IPs under the FQDN rule.
+    dnsConfig:
+      options:
+        - name: ndots
+          value: "1"
     env:
       - name: &name CF_API_TOKEN
         valueFrom:
