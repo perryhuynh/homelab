@@ -43,6 +43,8 @@ spec:
               OIDC_SCOPES: openid,profile,email,groups
               OIDC_ADMIN_GROUPS: admins
               OIDC_USER_GROUPS: people
+              METRICS_ENABLED: "true"
+              METRICS_PORT: &metricsPort 9090
             envFrom:
               - secretRef:
                   name: miru
@@ -116,3 +118,9 @@ spec:
         ports:
           http:
             port: *port
+          metrics:
+            port: *metricsPort
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
