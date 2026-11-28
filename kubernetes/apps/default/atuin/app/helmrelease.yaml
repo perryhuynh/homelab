@@ -22,6 +22,8 @@ spec:
     controllers:
       atuin:
         replicas: 2
+        podDisruptionBudget:
+          minAvailable: 1
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
@@ -83,6 +85,17 @@ spec:
               requests:
                 cpu: 10m
     defaultPodOptions:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: *app
+                  app.kubernetes.io/instance: *app
+                  app.kubernetes.io/name: *app
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
