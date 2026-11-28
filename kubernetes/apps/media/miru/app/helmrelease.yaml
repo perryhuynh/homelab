@@ -44,6 +44,8 @@ spec:
               OIDC_ADMIN_GROUPS: admins
               OIDC_USER_GROUPS: people
               METRICS_ENABLED: "true"
+              # Tautulli API at /api/v2, read by Seerr for watch data.
+              ENABLE_TAUTULLI_COMPAT_API: "true"
               METRICS_PORT: &metricsPort 9090
             envFrom:
               - secretRef:
