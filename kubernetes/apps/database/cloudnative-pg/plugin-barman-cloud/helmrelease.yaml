@@ -20,3 +20,13 @@ spec:
             subject: "^https://github.com/cloudnative-pg/charts.*$"
   values:
     namespaceOverride: database
+    replicaCount: 2
+    topologySpreadConstraints:
+      - maxSkew: 1
+        minDomains: 2
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/instance: plugin-barman-cloud
+            app.kubernetes.io/name: plugin-barman-cloud
