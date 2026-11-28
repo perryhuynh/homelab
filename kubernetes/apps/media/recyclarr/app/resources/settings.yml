@@ -1,9 +1,0 @@
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/settings-schema.json
-server:
-  schedule:
-    # Midnight in TZ, like the v8 CronJob's @daily.
-    cron: 0 0 * * *
-  logging:
-    # Pod logs are collected; skip the log files.
-    files: false

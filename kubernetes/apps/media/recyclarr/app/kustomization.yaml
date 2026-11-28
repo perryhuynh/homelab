@@ -6,12 +6,10 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./password.yaml
 configMapGenerator:
   - name: recyclarr-config
     files:
       - recyclarr.yml=./resources/recyclarr.yml
-      - settings.yml=./resources/settings.yml
 generatorOptions:
   disableNameSuffixHash: true
   annotations:
