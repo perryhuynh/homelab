@@ -33,13 +33,15 @@ spec:
             log_type error
             log_type warning
             connection mosquitto-bridge
-            address mosquitto-0.mosquitto.database.svc.cluster.local:1883
+            address mosquitto-bridge.database.svc.cluster.local:1883
             clientid mosquitto-bridge
             topic # both 0
     controllers:
       mosquitto:
         type: statefulset
         replicas: 2
+        podDisruptionBudget:
+          minAvailable: 1
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -65,6 +67,21 @@ spec:
                         /usr/bin/mosquitto_pub -h localhost -p 1883 -t mosquitto/healthcheck/$(hostname)/liveness -m "ok $(date)" -r -q 0
               readiness:
                 enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /usr/bin/mosquitto_sub
+                      - -h
+                      - "127.0.0.1"
+                      - -p
+                      - "1883"
+                      - -E
+                      - -W
+                      - "2"
+                      - -t
+                      - mosquitto/healthcheck/readiness
+                  timeoutSeconds: 3
             resources:
               limits:
                 memory: 64Mi
@@ -77,6 +94,16 @@ spec:
                   - "ALL"
               readOnlyRootFilesystem: true
     defaultPodOptions:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          minDomains: 2
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/controller: *app
+              app.kubernetes.io/instance: *app
+              app.kubernetes.io/name: *app
       securityContext:
         runAsNonRoot: true
         runAsGroup: 2000
@@ -90,6 +117,8 @@ spec:
           - path: /config
     service:
       app:
+        forceRename: *app
+        primary: true
         annotations:
           external-dns.kubernetes.io/hostname: mqtt.internal
           lbipam.cilium.io/ips: 192.168.20.101
@@ -97,6 +126,14 @@ spec:
         externalTrafficPolicy: Local
         type: LoadBalancer
         controller: *app
+        ports:
+          mqtt:
+            port: 1883
+      bridge:
+        forceRename: mosquitto-bridge
+        controller: *app
+        extraSelectorLabels:
+          statefulset.kubernetes.io/pod-name: mosquitto-0
         ports:
           mqtt:
             port: 1883
