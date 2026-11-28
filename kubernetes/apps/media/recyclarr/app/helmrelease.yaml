@@ -41,9 +41,10 @@ spec:
               # off the PVC. State keeps its v8 location, /config/state.
               RECYCLARR_DATA_DIR: /data
             envFrom:
-              # RADARR_API_KEY, SONARR_API_KEY and RECYCLARR_API_KEY.
               - secretRef:
                   name: recyclarr-secret
+              - secretRef:
+                  name: recyclarr-api-key
             ports:
               - name: management
                 containerPort: &managementPort 7983
