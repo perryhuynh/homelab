@@ -35,3 +35,80 @@ spec:
         - ports:
             - port: "19001"
               protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # xDS configuration from the Envoy Gateway controller.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: gateway-helm
+            app.kubernetes.io/instance: envoy-gateway
+            control-plane: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # Backends of the HTTPRoutes attached to envoy-external.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: plex
+            app.kubernetes.io/instance: plex
+      toPorts:
+        - ports:
+            - port: "32400"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: seerr-anubis
+            app.kubernetes.io/instance: seerr-anubis
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: gatus-anubis
+            app.kubernetes.io/instance: gatus-anubis
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: authelia-anubis
+            app.kubernetes.io/instance: authelia-anubis
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: kromgo
+            app.kubernetes.io/instance: kromgo
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            app.kubernetes.io/name: echo
+            app.kubernetes.io/instance: echo
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app.kubernetes.io/name: konflate
+            app.kubernetes.io/instance: konflate
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Authelia's /jwks.json bypasses Anubis.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: authelia
+            app.kubernetes.io/instance: authelia
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    # Flux GitHub webhook Receiver.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app: notification-controller
+      toPorts:
+        - ports:
+            - port: "9292"
+              protocol: TCP
