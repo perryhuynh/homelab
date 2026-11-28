@@ -95,6 +95,18 @@ spec:
         - ports:
             - port: "15020"
               protocol: TCP
+    # DNS replies from a same-node CoreDNS (netkit double ingress). The proxy's
+    # resolver picks source ports below Linux's ephemeral range, which
+    # service-replies does not cover.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "1024"
+              endPort: 32767
+              protocol: UDP
   egress:
     - toEndpoints:
         - matchLabels:
