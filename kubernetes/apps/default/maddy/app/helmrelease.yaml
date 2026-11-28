@@ -22,6 +22,8 @@ spec:
     controllers:
       maddy:
         replicas: 2
+        podDisruptionBudget:
+          minAvailable: 1
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
@@ -55,6 +57,17 @@ spec:
                 drop:
                   - "ALL"
     defaultPodOptions:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/controller: maddy
+                  app.kubernetes.io/instance: maddy
+                  app.kubernetes.io/name: maddy
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
