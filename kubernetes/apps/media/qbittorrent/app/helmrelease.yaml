@@ -130,6 +130,7 @@ spec:
             port: *port
       bittorrent:
         type: LoadBalancer
+        allocateLoadBalancerNodePorts: false
         annotations:
           lbipam.cilium.io/ips: 192.168.20.250
         externalTrafficPolicy: Local
