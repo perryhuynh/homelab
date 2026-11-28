@@ -93,6 +93,14 @@ spec:
         - ports:
             - port: "32400"
               protocol: TCP
+    # Watch data from Miru's Tautulli API.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: miru
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # TMDB (CloudFront), plex.tv and other metadata APIs over HTTPS. Private
     # ranges are excluded so seerr cannot reach the LAN or other cluster pods.
     - toCIDRSet:

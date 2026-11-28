@@ -24,6 +24,14 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Seerr reads watch data from the Tautulli API.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: seerr
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
