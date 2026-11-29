@@ -17,19 +17,9 @@ spec:
   values:
     cleanPrometheusOperatorObjectNames: true
     alertmanager:
-      route:
-        main:
-          enabled: true
-          hostnames:
-            - alertmanager.perryhuynh.com
-          parentRefs:
-            - name: envoy-internal
-              namespace: networking
-              sectionName: https
       alertmanagerSpec:
         alertmanagerConfiguration:
           name: alertmanager
-        externalUrl: https://alertmanager.perryhuynh.com
         resources:
           limits:
             memory: 256Mi
