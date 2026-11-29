@@ -58,19 +58,11 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # Peers and trackers use arbitrary ports. Private ranges are excluded so a
-    # compromised client cannot reach the LAN or other cluster pods.
+    # Peers and trackers use arbitrary ports, including peers in shared address
+    # space (100.64.0.0/10). Keep private LAN and cluster ranges excluded.
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
             - 10.0.0.0/8
-            - 100.64.0.0/10
             - 172.16.0.0/12
             - 192.168.0.0/16
-    # Allow the observed peer in shared address space on its torrent port.
-    - toCIDR:
-        - 100.64.100.6/32
-      toPorts:
-        - ports:
-            - port: "53180"
-              protocol: TCP
