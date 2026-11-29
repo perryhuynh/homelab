@@ -9,6 +9,9 @@ metadata:
 spec:
   # renovate-image: datasource=docker depName=mirror.gcr.io/grafana/grafana
   version: mirror.gcr.io/grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+  client:
+    useKubeAuth: true
+  disableDefaultAdminSecret: true
   config:
     analytics:
       check_for_updates: "false"
@@ -16,11 +19,14 @@ spec:
       feedback_links_enabled: "false"
       reporting_enabled: "false"
     auth:
-      oauth_auto_login: "false"
+      disable_login_form: "true"
       oauth_allow_insecure_email_lookup: "true"
+    auth.basic:
+      enabled: "false"
     auth.generic_oauth:
       name: Authelia
       enabled: "true"
+      auto_login: "true"
       icon: signin
       scopes: openid profile email groups
       empty_scopes: "false"
@@ -33,6 +39,18 @@ spec:
       token_url: https://auth.perryhuynh.com/api/oidc/token
       allow_assign_grafana_admin: "true"
       role_attribute_path: contains(groups[*], 'admins') && 'GrafanaAdmin' || 'Viewer'
+    auth.jwt:
+      enabled: "true"
+      header_name: Authorization
+      expect_claims: '{"aud":["operator.grafana.com"],"sub":"system:serviceaccount:observability:grafana-operator"}'
+      username_claim: sub
+      email_claim: sub
+      auto_sign_up: "true"
+      allow_assign_grafana_admin: "true"
+      role_attribute_path: "'GrafanaAdmin'"
+      jwk_set_url: https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT_HTTPS}/openid/v1/jwks
+      jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tls_client_ca: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
     date_formats:
       use_browser_locale: "true"
     explore:
@@ -47,6 +65,7 @@ spec:
       allow_loading_unsigned_plugins: natel-discrete-panel,pr0ps-trackmap-panel,panodata-map-panel
     security:
       cookie_samesite: grafana
+      disable_initial_admin_creation: "true"
     server:
       enable_gzip: "true"
       root_url: https://grafana.perryhuynh.com
