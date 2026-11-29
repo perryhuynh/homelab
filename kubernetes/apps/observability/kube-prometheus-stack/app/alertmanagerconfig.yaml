@@ -89,4 +89,5 @@ spec:
           userKey:
             name: *secret
             key: PUSHOVER_USER_KEY
-          urlTitle: View in Alertmanager
+          url: https://karma.perryhuynh.com
+          urlTitle: View in Karma
