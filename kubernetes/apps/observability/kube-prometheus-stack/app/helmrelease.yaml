@@ -58,19 +58,9 @@ spec:
           requests:
             cpu: 10m
     prometheus:
-      route:
-        main:
-          enabled: true
-          hostnames:
-            - "prometheus.perryhuynh.com"
-          parentRefs:
-            - name: envoy-internal
-              namespace: networking
-              sectionName: https
       prometheusSpec:
         replicas: 1
         enableOTLPReceiver: true
-        externalUrl: https://prometheus.perryhuynh.com
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         ruleSelectorNilUsesHelmValues: false
