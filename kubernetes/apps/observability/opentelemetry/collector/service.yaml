@@ -55,3 +55,22 @@ spec:
   selector:
     app.kubernetes.io/component: opentelemetry-collector
     app.kubernetes.io/instance: observability.talos-logs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  # Adopt the trial Service to preserve the gateway's configured address.
+  name: netflow-debug
+  annotations:
+    lbipam.cilium.io/ips: 192.168.20.203
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  ports:
+    - name: ipfix
+      port: 2055
+      targetPort: 2055
+      protocol: UDP
+  selector:
+    app.kubernetes.io/component: opentelemetry-collector
+    app.kubernetes.io/instance: observability.unifi-netflow
