@@ -48,6 +48,8 @@ spec:
           # Bound the ring buffer until fixed in a later Ceph release.
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100" # quote
+          # Show active alerts in the Ceph dashboard. Rook has no field for it.
+          mgr/dashboard/ALERTMANAGER_API_HOST: http://alertmanager-operated.observability.svc.cluster.local:9093
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
       crashCollector:

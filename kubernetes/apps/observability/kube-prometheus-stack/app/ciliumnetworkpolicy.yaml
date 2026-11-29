@@ -10,9 +10,10 @@ spec:
       app.kubernetes.io/name: alertmanager
       app.kubernetes.io/instance: kube-prometheus-stack
   ingress:
-    # Kubelet probes.
+    # Kubelet probes. Ceph managers query from the node network.
     - fromEntities:
         - host
+        - remote-node
       toPorts:
         - ports:
             - port: "9093"
