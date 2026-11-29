@@ -9,12 +9,18 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/authelia
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: victoria-metrics
   interval: 1h
   path: ./kubernetes/apps/observability/kube-prometheus-stack/app
+  postBuild:
+    substitute:
+      APP: *app
+      AUTHELIA_ROUTE: kube-prometheus-stack-alertmanager
   prune: true
   sourceRef:
     kind: GitRepository

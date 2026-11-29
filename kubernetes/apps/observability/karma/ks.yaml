@@ -9,10 +9,15 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/authelia
   dependsOn:
     - name: kube-prometheus-stack
   interval: 1h
   path: ./kubernetes/apps/observability/karma/app
+  postBuild:
+    substitute:
+      APP: *app
   prune: true
   sourceRef:
     kind: GitRepository
