@@ -466,7 +466,6 @@ spec:
       memory: 256Mi
     requests:
       cpu: 10m
-      memory: 64Mi
   volumes:
     - name: queue
       emptyDir:
@@ -595,7 +594,6 @@ spec:
   resources:
     requests:
       cpu: 10m
-      memory: 1Gi
     limits:
       memory: 1Gi
   env:
