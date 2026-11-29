@@ -47,7 +47,7 @@ spec:
       email_claim: sub
       auto_sign_up: "true"
       allow_assign_grafana_admin: "true"
-      role_attribute_path: "'GrafanaAdmin'"
+      role_attribute_path: sub == 'system:serviceaccount:observability:grafana-operator' && 'GrafanaAdmin' || 'None'
       jwk_set_url: https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT_HTTPS}/openid/v1/jwks
       jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
       tls_client_ca: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
