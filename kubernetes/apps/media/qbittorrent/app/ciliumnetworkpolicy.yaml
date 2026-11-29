@@ -67,3 +67,10 @@ spec:
             - 100.64.0.0/10
             - 172.16.0.0/12
             - 192.168.0.0/16
+    # Allow the observed peer in shared address space on its torrent port.
+    - toCIDR:
+        - 100.64.100.6/32
+      toPorts:
+        - ports:
+            - port: "53180"
+              protocol: TCP
