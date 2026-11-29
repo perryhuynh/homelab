@@ -18,17 +18,28 @@ spec:
         matchOIDCIdentity:
           - issuer: "^https://token.actions.githubusercontent.com$"
             subject: "^https://github.com/controlplaneio-fluxcd/charts.*$"
+  valuesFrom:
+    - kind: Secret
+      name: flux-operator-oidc
+      valuesKey: oauth_client_id
+      targetPath: web.config.authentication.oauth2.clientID
+    - kind: Secret
+      name: flux-operator-oidc
+      valuesKey: oauth_client_secret
+      targetPath: web.config.authentication.oauth2.clientSecret
   values:
     serviceMonitor:
       create: true
     web:
       config:
+        baseURL: https://flux-operator.perryhuynh.com
         authentication:
-          type: Anonymous
-          anonymous:
-            username: flux
-            groups:
-              - flux-admin
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://auth.perryhuynh.com
+            impersonation:
+              groups: "claims.groups.filter(group, group == 'admins').map(group, 'flux-admin')"
       httpRoute:
         enabled: true
         hostnames:
