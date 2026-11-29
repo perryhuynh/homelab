@@ -19,9 +19,6 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: networking
-            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
-        - matchLabels:
             app: grafana
         - matchLabels:
             app.kubernetes.io/name: prometheus
