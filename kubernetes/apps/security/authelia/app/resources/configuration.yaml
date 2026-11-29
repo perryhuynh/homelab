@@ -70,6 +70,11 @@ identity_providers:
       endpoints: ["authorization", "token", "revocation", "introspection"]
       allowed_origins_from_client_redirect_uris: true
     authorization_policies:
+      flux-operator:
+        default_policy: deny
+        rules:
+          - policy: two_factor
+            subject: group:admins
       mcp:
         # MCP tokens are only issued to admins at login (not re-checked on refresh;
         # agentgateway re-checks the groups claim on every call)
@@ -85,6 +90,8 @@ identity_providers:
           # agentgateway's groups check revokes a removed admin within an hour.
           refresh_token: 24h
     claims_policies:
+      flux-operator:
+        id_token: [groups, email, email_verified, name, preferred_username]
       grafana:
         id_token: [groups, email, email_verified, name, preferred_username]
       mcp:
@@ -112,6 +119,20 @@ identity_providers:
         scopes: ["openid", "profile", "groups", "email"]
         redirect_uris: ["https://autobrr.perryhuynh.com/api/auth/oidc/callback"]
         userinfo_signed_response_alg: none
+      - client_name: flux-operator
+        client_id: "${FLUX_OPERATOR_OAUTH_CLIENT_ID}"
+        client_secret: "${FLUX_OPERATOR_OAUTH_CLIENT_SECRET}"
+        public: false
+        token_endpoint_auth_method: client_secret_basic
+        require_pkce: true
+        pkce_challenge_method: S256
+        authorization_policy: flux-operator
+        pre_configured_consent_duration: 1y
+        scopes: ["openid", "offline_access", "profile", "email", "groups"]
+        grant_types: ["authorization_code", "refresh_token"]
+        response_types: ["code"]
+        redirect_uris: ["https://flux-operator.perryhuynh.com/oauth2/callback"]
+        claims_policy: flux-operator
       - client_name: grafana
         client_id: ${GRAFANA_OAUTH_CLIENT_ID}
         client_secret: "${GRAFANA_OAUTH_CLIENT_SECRET}"
