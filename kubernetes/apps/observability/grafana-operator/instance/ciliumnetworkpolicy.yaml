@@ -39,6 +39,13 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    # Verify the Grafana Operator's Kubernetes service-account tokens.
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
     # Datasources defined in this folder.
     - toEndpoints:
         - matchLabels:
