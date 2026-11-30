@@ -13,7 +13,7 @@ spec:
   # instances on one node's SSD
   affinity:
     podAntiAffinityType: required
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:bd21f0fc02b23e32e05f17102d6facd6c55c5fcde38687b2c1ccbeebd306788f
   primaryUpdateMethod: switchover
   primaryUpdateStrategy: unsupervised
   storage:
