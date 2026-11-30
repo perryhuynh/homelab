@@ -625,6 +625,9 @@ spec:
         include: [/var/log/pods/*/*/*.log]
         start_at: end
         include_file_path: true
+        # Each poll re-fingerprints every pod log file and checkpoints offsets,
+        # a fixed cost that dominated CPU at the default 200ms.
+        poll_interval: 1s
         # Keep read offsets across container restarts so lines written
         # during a restart are not skipped. Stored on the Memory emptyDir.
         storage: file_storage
