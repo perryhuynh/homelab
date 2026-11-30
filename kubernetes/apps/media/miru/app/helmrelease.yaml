@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 1.4.0@sha256:12e4abd873f533273d1ae9e047c896ae2c1bdd79d52866733aaa966082af39cc
+              tag: 1.5.0@sha256:2d604c865b556dde3d235074910d0f7b556f5a87bd9199b04a4314eb4fd86d32
             env:
               TZ: America/Los_Angeles
               MIRU_PORT: &port 8080
