@@ -101,6 +101,13 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    # The config-reloader reads the generated config Secret from the API.
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
     # Pushover and the HTTPS heartbeat URL supplied by ExternalSecrets.
     - toCIDRSet:
         - cidr: 0.0.0.0/0
