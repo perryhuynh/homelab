@@ -20,8 +20,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
-            app.kubernetes.io/name: prometheus
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "9090"
@@ -65,8 +65,8 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: gatus-anubis
         - matchLabels:
-            app.kubernetes.io/name: prometheus
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "80"

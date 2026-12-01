@@ -21,6 +21,6 @@ spec:
           - issuer: "^https://oidc.circleci.com$"
             subject: "^https://circleci.com/api/v2/projects/c8f4d22e-ef11-47ef-ae72-71c531dbae88/.*$"
   values:
-    alertmanagerAddress: http://kube-prometheus-stack-alertmanager:9093
+    alertmanagerAddress: http://vmalertmanager-victoria-metrics:9093
     networkPolicy:
       enabled: false

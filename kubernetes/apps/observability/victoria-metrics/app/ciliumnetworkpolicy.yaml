@@ -3,11 +3,11 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: victoria-metrics
+  name: vmsingle
 spec:
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/name: victoria-metrics-single
+      app.kubernetes.io/name: vmsingle
       app.kubernetes.io/instance: victoria-metrics
   ingress:
     # Kubelet probes. Ceph managers query from the node network.
@@ -18,21 +18,22 @@ spec:
         - ports:
             - port: "8428"
               protocol: TCP
+    # Writers (vmagent), rule evaluation (vmalert), and query clients.
     - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+        - matchLabels:
+            app.kubernetes.io/name: vmalert
+            app.kubernetes.io/instance: victoria-metrics
         - matchLabels:
             app: grafana
         - matchLabels:
-            app.kubernetes.io/name: prometheus
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: prometheus-adapter
         - matchLabels:
             app.kubernetes.io/name: victoria-metrics-mcp
         - matchLabels:
             app.kubernetes.io/name: kromgo
-        - matchLabels:
-            app.kubernetes.io/name: opentelemetry-collector
-          matchExpressions:
-            - key: k8s:io.kubernetes.pod.namespace
-              operator: Exists
       toPorts:
         - ports:
             - port: "8428"
@@ -40,3 +41,75 @@ spec:
   # The single-node backend serves requests and writes to its mounted volume.
   egress:
     - {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vmalertmanager
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: vmalertmanager
+      app.kubernetes.io/instance: victoria-metrics
+  ingress:
+    # Kubelet probes. Ceph managers query from the node network.
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+    # Alert delivery from vmalert, and the Alertmanager and config-reloader scrapes.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmalert
+            app.kubernetes.io/instance: victoria-metrics
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+            - port: "8435"
+              protocol: TCP
+    # In-cluster clients of the Alertmanager API.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: karma
+            app.kubernetes.io/instance: karma
+        - matchLabels:
+            app: grafana
+        - matchLabels:
+            app.kubernetes.io/name: silence-operator
+            app.kubernetes.io/instance: silence-operator
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app: notification-controller
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # Pushover and the HTTPS heartbeat URL supplied by ExternalSecrets.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

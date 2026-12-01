@@ -32,7 +32,7 @@ releases:
     inherit:
       - template: ocirepository
 
-  - name: kube-prometheus-stack
+  - name: prometheus-operator-crds
     namespace: observability
     inherit:
       - template: ocirepository

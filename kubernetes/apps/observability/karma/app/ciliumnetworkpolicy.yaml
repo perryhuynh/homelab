@@ -37,18 +37,9 @@ spec:
     # The backend polls alerts and proxies silence management requests.
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: alertmanager
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: vmalertmanager
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "9093"
-              protocol: TCP
-    # Alert history: the backend queries the Prometheus that raised each alert.
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: prometheus
-            app.kubernetes.io/instance: kube-prometheus-stack
-      toPorts:
-        - ports:
-            - port: "9090"
               protocol: TCP

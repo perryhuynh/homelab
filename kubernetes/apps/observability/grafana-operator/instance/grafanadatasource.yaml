@@ -10,10 +10,12 @@ spec:
       dashboards: grafana
   datasource:
     name: VictoriaMetrics
+    # Dashboards from the victoria-metrics sync-job reference this uid
+    uid: VictoriaMetrics
     type: prometheus
     access: proxy
     isDefault: true
-    url: http://victoria-metrics.observability.svc.cluster.local:8428
+    url: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
@@ -34,21 +36,6 @@ spec:
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDatasource
 metadata:
-  name: prometheus
-spec:
-  instanceSelector:
-    matchLabels:
-      dashboards: grafana
-  datasource:
-    name: Prometheus
-    type: prometheus
-    access: proxy
-    url: http://prometheus-operated.observability.svc.cluster.local:9090
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
-apiVersion: grafana.integreatly.org/v1beta1
-kind: GrafanaDatasource
-metadata:
   name: alertmanager
 spec:
   instanceSelector:
@@ -60,4 +47,4 @@ spec:
     access: proxy
     jsonData:
       implementation: prometheus
-    url: http://alertmanager-operated.observability.svc.cluster.local:9093
+    url: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
