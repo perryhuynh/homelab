@@ -135,9 +135,10 @@ spec:
       app.kubernetes.io/name: vlsingle
       app.kubernetes.io/instance: victoria-metrics
   ingress:
-    # Kubelet probes.
+    # Kubelet probes, and the talos-logs collectors, which run on the host network.
     - fromEntities:
         - host
+        - remote-node
       toPorts:
         - ports:
             - port: "9428"
