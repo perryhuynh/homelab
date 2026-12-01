@@ -111,8 +111,8 @@ spec:
               protocol: UDP
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: prometheus
-            app.kubernetes.io/instance: kube-prometheus-stack
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "8888"
