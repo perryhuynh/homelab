@@ -203,3 +203,17 @@ spec:
           cpu: 10m
         limits:
           memory: 64Mi
+    vlsingle:
+      enabled: true
+      spec:
+        retentionPeriod: 90d
+        resources:
+          requests:
+            cpu: 10m
+          limits:
+            memory: 4Gi
+        storage:
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 50Gi

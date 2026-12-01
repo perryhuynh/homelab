@@ -61,7 +61,7 @@ spec:
         retry_on_failure:
           enabled: true
           max_elapsed_time: 0
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: k8s.namespace.name,k8s.event.reason
     service:
@@ -256,7 +256,7 @@ spec:
         retry_on_failure:
           enabled: true
           max_elapsed_time: 0
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: service.name,hostname,log.type
           VL-Ignore-Fields: scope.name,scope.version
@@ -403,7 +403,7 @@ spec:
         retry_on_failure:
           enabled: true
           max_elapsed_time: 0
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: service.name,hostname,process.executable.name
           VL-Ignore-Fields: scope.name,scope.version
@@ -530,7 +530,7 @@ spec:
       batch: {}
     exporters:
       otlp_http:
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: node,talos-service,facility
           VL-Ignore-Fields: scope.name,scope.version
@@ -682,7 +682,7 @@ spec:
         send_batch_max_size: 256
     exporters:
       otlp_http:
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: kubernetes.pod_namespace,kubernetes.pod_name,kubernetes.container_name,kubernetes.pod_labels.app.kubernetes.io/name
         # Prefer a short gap to flooding VictoriaLogs with a node's backlog.

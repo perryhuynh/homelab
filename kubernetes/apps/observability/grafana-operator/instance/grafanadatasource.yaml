@@ -30,7 +30,7 @@ spec:
     name: VictoriaLogs
     type: victoriametrics-logs-datasource
     access: proxy
-    url: http://victoria-logs.observability.svc.cluster.local:9428
+    url: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/grafana.integreatly.org/grafanadatasource_v1beta1.json
 apiVersion: grafana.integreatly.org/v1beta1
