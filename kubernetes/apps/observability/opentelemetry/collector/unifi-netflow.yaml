@@ -60,7 +60,7 @@ spec:
         send_batch_max_size: 256
     exporters:
       otlp_http:
-        logs_endpoint: http://victoria-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        logs_endpoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         headers:
           VL-Stream-Fields: service.name,flow.sampler_address
         sending_queue:
@@ -128,8 +128,8 @@ spec:
               protocol: ANY
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: victoria-logs-single
-            app.kubernetes.io/instance: victoria-logs
+            app.kubernetes.io/name: vlsingle
+            app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
             - port: "9428"

@@ -22,7 +22,7 @@ spec:
     serviceAccount:
       automount: false
     vl:
-      entrypoint: http://victoria-logs.observability.svc.cluster.local:9428
+      entrypoint: http://vlsingle-victoria-metrics.observability.svc.cluster.local:9428
     mcp:
       mode: http
     resources:
