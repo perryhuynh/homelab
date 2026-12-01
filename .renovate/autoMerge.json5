@@ -11,22 +11,12 @@
       ignoreTests: false,
     },
     {
-      description: "Auto-merge high-cadence OCI packages weekly",
-      matchDatasources: ["docker"],
-      matchUpdateTypes: ["minor", "patch"],
-      matchPackageNames: ["/victoria-metrics-k8s-stack/"],
-      automerge: true,
-      automergeType: "pr",
-      ignoreTests: false,
-      schedule: ["before 6am on Monday"],
-    },
-    {
       description: "Auto-merge OCI Charts",
       matchDatasources: ["docker"],
       automerge: true,
       automergeType: "pr",
       matchUpdateTypes: ["minor", "patch"],
-      matchPackageNames: ["/victoria-metrics-k8s-stack/", "/grafana/"],
+      matchPackageNames: ["/grafana/"],
       ignoreTests: false,
     },
     {
