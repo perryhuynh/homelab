@@ -15,6 +15,6 @@ spec:
         tag: v1.8.1
         # chart is not cosign-signed; pin by digest so a re-pushed tag cannot silently
         # deploy unreviewed control-plane code (renovate tracks via the tag above)
-        digest: sha256:10781b0e298b61287ef93bb476f7612cf218988b463a184bf292d7e5e2d6fd24
+        digest: sha256:cd6f775d60e421c877823c51b4b07bfedefae35d5c62eee0a40431794ba4f03a
       url: oci://cr.agentgateway.dev/charts/agentgateway
   values: {}
