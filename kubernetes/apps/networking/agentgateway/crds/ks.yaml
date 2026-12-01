@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-crd-definitions
+spec:
+  interval: 1h
+  path: ./agentgateway-crds/files/crds
+  # Deleting a CRD also deletes all of its custom resources.
+  prune: false
+  sourceRef:
+    kind: OCIRepository
+    name: agentgateway-crd-definitions
+  wait: true
