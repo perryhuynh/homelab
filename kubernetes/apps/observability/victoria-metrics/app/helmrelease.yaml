@@ -22,6 +22,7 @@ spec:
   values:
     fullnameOverride: victoria-metrics
     victoria-metrics-operator:
+      fullnameOverride: victoria-metrics-operator
       crds:
         cleanup:
           enabled: false
@@ -194,10 +195,12 @@ spec:
                 url_title: View in Karma
                 user_key_file: /etc/vm/secrets/alertmanager/PUSHOVER_USER_KEY
     kube-state-metrics:
+      fullnameOverride: kube-state-metrics
       resources:
         requests:
           cpu: 10m
     prometheus-node-exporter:
+      fullnameOverride: node-exporter
       resources:
         requests:
           cpu: 10m
