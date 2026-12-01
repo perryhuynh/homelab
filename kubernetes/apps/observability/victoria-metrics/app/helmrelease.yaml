@@ -59,6 +59,17 @@ spec:
           endpoints:
             - port: http-metrics
               scheme: http
+    # kube-controller-manager serves a self-signed cert; the list replaces the chart default
+    kubeControllerManager:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                insecureSkipVerify: true
     kubeProxy:
       enabled: false
     kubeScheduler:

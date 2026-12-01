@@ -10,6 +10,8 @@ spec:
       dashboards: grafana
   datasource:
     name: VictoriaMetrics
+    # Dashboards from the victoria-metrics sync-job reference this uid
+    uid: VictoriaMetrics
     type: prometheus
     access: proxy
     isDefault: true
