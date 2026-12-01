@@ -49,7 +49,7 @@ spec:
           # https://github.com/rook/rook/issues/17786
           log_max_recent: "100" # quote
           # Show active alerts in the Ceph dashboard. Rook has no field for it.
-          mgr/dashboard/ALERTMANAGER_API_HOST: http://alertmanager-operated.observability.svc.cluster.local:9093
+          mgr/dashboard/ALERTMANAGER_API_HOST: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
       cleanupPolicy:
         wipeDevicesFromOtherClusters: true
       crashCollector:
@@ -61,7 +61,7 @@ spec:
         enabled: true
         urlPrefix: /
         ssl: false
-        prometheusEndpoint: http://victoria-metrics.observability.svc.cluster.local:8428
+        prometheusEndpoint: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
       healthCheck:
         # Unresolvable while CSI keys stay on aes (kernel 7.0+ required for
         # aes256k) and allowedCiphers therefore cannot be narrowed.

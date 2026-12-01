@@ -23,7 +23,7 @@ spec:
       automount: false
     vm:
       type: single
-      entrypoint: http://victoria-metrics.observability.svc.cluster.local:8428
+      entrypoint: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
     mcp:
       mode: http
       disable:

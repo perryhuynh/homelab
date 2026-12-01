@@ -21,7 +21,7 @@ spec:
   values:
     replicaCount: 2
     config:
-      prometheus: http://victoria-metrics.observability.svc.cluster.local:8428
+      prometheus: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
       defaults:
         badge:
           size: 12
