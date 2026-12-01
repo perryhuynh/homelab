@@ -432,14 +432,18 @@ spec:
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/opentelemetry.io/opentelemetrycollector_v1beta1.json
 # Receives Talos service and kernel logs (talos/patches/all/15-logging.yaml) on
-# each node and ships them to VictoriaLogs. Talos sends to the pinned ClusterIP
-# of the talos-logs Service (service.yaml), which routes to the local pod.
+# each node and ships them to VictoriaLogs. The pod runs on the host network and
+# listens on loopback, so Talos reaches its own node's pod at 127.0.0.1:6050.
 apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
   name: talos-logs
 spec:
   mode: daemonset
+  # Talos has no cluster DNS or Service routing, so the receiver listens on the
+  # node's loopback. ClusterFirstWithHostNet keeps the exporter's DNS working.
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
   serviceAccount: talos-logs
   podSecurityContext:
     fsGroup: 10001
@@ -483,7 +487,7 @@ spec:
       # uses content), talos-level, talos-service and talos-time; kernel lines
       # from KmsgLogConfig carry facility instead of talos-service.
       tcp_log:
-        listen_address: 0.0.0.0:6050
+        listen_address: 127.0.0.1:6050
         # Talos cannot resend lines it already handed over. Retry when the
         # memory limiter refuses them under pressure.
         retry_on_failure:
