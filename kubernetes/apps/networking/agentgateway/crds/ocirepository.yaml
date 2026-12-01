@@ -8,8 +8,8 @@ spec:
   interval: 15m
   url: oci://cr.agentgateway.dev/charts/agentgateway-crds
   ref:
-    tag: v1.8.0
-    digest: sha256:4d0818b2a00423a5736e3b55f04bfb2707f65eb7f912ba6276b2fe38092cc265
+    tag: v1.8.1
+    digest: sha256:52711651d4afe72d690bc2c500094054a0a63f665ccc85b50b76062487d4d408
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: extract
