@@ -12,7 +12,7 @@ spec:
   components:
     - ../../../../components/authelia
   dependsOn:
-    - name: kube-prometheus-stack
+    - name: victoria-metrics
   interval: 1h
   path: ./kubernetes/apps/observability/karma/app
   postBuild:

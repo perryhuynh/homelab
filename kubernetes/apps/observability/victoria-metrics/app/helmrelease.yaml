@@ -10,47 +10,185 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 0.52.0
-      url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-single
+        tag: 0.99.1
+      url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
       verify:
         provider: cosign
         matchOIDCIdentity:
           - issuer: "^https://token.actions.githubusercontent.com$"
             subject: "^https://github.com/VictoriaMetrics/helm-charts.*$"
   interval: 1h
+  timeout: 15m
   values:
-    global:
-      image:
-        registry: mirror.gcr.io
-    serviceAccount:
-      automountToken: false
-    server:
-      extraArgs:
-        dedup.minScrapeInterval: 60s
-      fullnameOverride: victoria-metrics
-      retentionPeriod: 400d
-      persistentVolume:
-        storageClassName: ceph-block
-        size: 200Gi
-      podSecurityContext:
+    fullnameOverride: victoria-metrics
+    victoria-metrics-operator:
+      crds:
+        cleanup:
+          enabled: false
+      operator:
+        # Converted VMServiceScrapes and VMRules follow their prometheus-operator source objects
+        enable_converter_ownership: true
+    grafana:
+      enabled: false
+    external:
+      grafana:
+        datasource: VictoriaMetrics
+    defaultDashboards:
+      grafanaOperator:
         enabled: true
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        # existing /storage files are root-owned; fsGroup grants group write once
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
-      securityContext:
-        enabled: true
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop:
-            - ALL
-        readOnlyRootFilesystem: true
+        spec:
+          allowCrossNamespaceImport: true
+          folder: observability
+          instanceSelector:
+            matchLabels:
+              dashboards: grafana
+      dashboards:
+        proxy:
+          enabled: false
+        scheduler:
+          enabled: false
+    # Talos serves etcd metrics over plain HTTP on 2381 (talos/patches/control-plane/00-cluster.yaml.tpl)
+    kubeEtcd:
+      service:
+        port: 2381
+        targetPort: 2381
+        selector:
+          component: kube-apiserver # etcd runs on control plane nodes
+      vmScrape:
+        spec:
+          endpoints:
+            - port: http-metrics
+              scheme: http
+    kubeProxy:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    vmsingle:
+      spec:
+        retentionPeriod: 400d
+        extraArgs:
+          dedup.minScrapeInterval: 60s
+        resources:
+          requests:
+            cpu: 10m
+          limits:
+            memory: 8Gi
+        storage:
+          storageClassName: ceph-block
+          resources:
+            requests:
+              storage: 200Gi
+    vmagent:
+      spec:
+        scrapeInterval: 60s
+        extraArgs:
+          # Hides dropped targets and pre-relabel labels on the targets page
+          promscrape.dropOriginalLabels: "true"
+          # kube-apiserver serves more than the 16 MiB default
+          promscrape.maxScrapeSize: 32MiB
+          promscrape.streamParse: "true"
+        # Drop high-cardinality histogram buckets before they are stored. Keep the
+        # buckets the default rules read. A temporary label marks the kept buckets.
+        inlineRelabelConfig:
+          - action: replace
+            regex: (apiserver_request_sli_duration_seconds|apiserver_client_certificate_expiration_seconds|etcd_disk_wal_fsync_duration_seconds|etcd_disk_backend_commit_duration_seconds|etcd_network_peer_round_trip_time_seconds)_bucket
+            source_labels: [__name__]
+            target_label: __tmp_keep
+            replacement: "true"
+          - action: drop
+            regex: (apiserver|etcd|workqueue|prober_probe)_.+_bucket;
+            source_labels: [__name__, __tmp_keep]
+          - action: labeldrop
+            regex: __tmp_keep
+        resources:
+          requests:
+            cpu: 50m
+          limits:
+            memory: 1Gi
+    alertmanager:
+      monzoTemplate:
+        enabled: false
+      spec:
+        secrets:
+          - alertmanager
+        resources:
+          requests:
+            cpu: 10m
+          limits:
+            memory: 256Mi
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: ceph-block
+              resources:
+                requests:
+                  storage: 1Gi
+      config:
+        route:
+          receiver: pushover
+          group_by: ["alertname", "cluster", "job"]
+          group_interval: 5m
+          group_wait: 1m
+          repeat_interval: 12h
+          routes:
+            - receiver: blackhole
+              matchers: ['alertname = "InfoInhibitor"']
+            - receiver: heartbeat
+              matchers: ['alertname = "Watchdog"']
+              group_interval: 5m
+              group_wait: 0s
+              repeat_interval: 5m
+            - receiver: pushover
+              matchers: ['severity = "critical"']
+        inhibit_rules:
+          - equal: ["alertname", "namespace"]
+            source_matchers: ['severity = "critical"']
+            target_matchers: ['severity = "warning"']
+        receivers:
+          - name: blackhole
+          - name: heartbeat
+            webhook_configs:
+              - url_file: /etc/vm/secrets/alertmanager/HEARTBEAT_URL
+          - name: pushover
+            pushover_configs:
+              - html: true
+                message: |-
+                  {{- range .Alerts }}
+                    {{- if ne .Annotations.description "" }}
+                      {{ .Annotations.description }}
+                    {{- else if ne .Annotations.summary "" }}
+                      {{ .Annotations.summary }}
+                    {{- else if ne .Annotations.message "" }}
+                      {{ .Annotations.message }}
+                    {{- else }}
+                      Alert description not available
+                    {{- end }}
+                    {{- if gt (len .Labels.SortedPairs) 0 }}
+                      <small>
+                        {{- range .Labels.SortedPairs }}
+                          <b>{{ .Name }}:</b> {{ .Value }}
+                        {{- end }}
+                      </small>
+                    {{- end }}
+                  {{- end }}
+                priority: |-
+                  {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
+                send_resolved: true
+                sound: gamelan
+                title: >-
+                  [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+                token_file: /etc/vm/secrets/alertmanager/PUSHOVER_TOKEN
+                ttl: 24h
+                url: https://karma.perryhuynh.com
+                url_title: View in Karma
+                user_key_file: /etc/vm/secrets/alertmanager/PUSHOVER_USER_KEY
+    kube-state-metrics:
       resources:
-        limits:
-          memory: 8Gi
         requests:
           cpu: 10m
-      serviceMonitor:
-        enabled: true
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 10m
+        limits:
+          memory: 64Mi

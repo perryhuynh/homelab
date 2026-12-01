@@ -12,6 +12,7 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: prometheus-operator-crds
   interval: 1h
   path: ./kubernetes/apps/observability/victoria-metrics/app
   prune: true

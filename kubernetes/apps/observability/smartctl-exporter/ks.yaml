@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: kube-prometheus-stack
+    - name: victoria-metrics
   interval: 1h
   path: ./kubernetes/apps/observability/smartctl-exporter/app
   prune: true

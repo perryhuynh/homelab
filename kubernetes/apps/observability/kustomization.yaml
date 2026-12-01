@@ -14,7 +14,6 @@ resources:
   - ./grafana-operator/ks.yaml
   - ./karma/ks.yaml
   - ./kromgo/ks.yaml
-  - ./kube-prometheus-stack/ks.yaml
   - ./mqtt-exporter/ks.yaml
   - ./opentelemetry/ks.yaml
   - ./prometheus-adapter/ks.yaml

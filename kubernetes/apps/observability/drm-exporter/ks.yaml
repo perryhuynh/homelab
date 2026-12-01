@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: kube-prometheus-stack
+    - name: victoria-metrics
     - name: intel-gpu-resource-driver
       namespace: kube-system
   interval: 1h
