@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blackbox-exporter
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus-blackbox-exporter
+      app.kubernetes.io/instance: blackbox-exporter
+  ingress:
+    # Kubelet probes.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
+    # The vmagent probe requests, on the same listener as the probes.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # The probe targets in probes.yaml: ping the NAS (nas.home.arpa) and the
+    # PiKVM (pikvm.internal), and check NFS on the NAS.
+    - toCIDR:
+        - 192.168.10.10/32
+        - 192.168.1.4/32
+      icmps:
+        - fields:
+            - type: 8
+              family: IPv4
+    - toCIDR:
+        - 192.168.10.10/32
+      toPorts:
+        - ports:
+            - port: "2049"
+              protocol: TCP
