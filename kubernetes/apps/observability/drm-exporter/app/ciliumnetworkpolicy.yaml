@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: drm-exporter
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: drm-exporter
+      app.kubernetes.io/instance: drm-exporter
+  # Reads the local GPU and makes no connections of its own.
+  enableDefaultDeny:
+    egress: true
+  ingress:
+    # Kubelet probes.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # The vmagent scrape, on the same listener as the probes.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
