@@ -289,3 +289,38 @@ spec:
           resources:
             requests:
               storage: 50Gi
+    # Tails every pod's container logs on each node (the operator runs it as a
+    # DaemonSet) and writes them to the vlsingle above.
+    vlagent:
+      enabled: true
+      spec:
+        tolerations:
+          - operator: Exists
+        # Requests move the pods out of BestEffort, which is evicted first under
+        # node pressure. With the memory request equal to the limit, the kubelet
+        # evicts the agent only after pods using more than they requested.
+        resources:
+          requests:
+            cpu: 10m
+            memory: 1Gi
+          limits:
+            memory: 1Gi
+        remoteWrite:
+          # Cap the on-disk queue so a long VictoriaLogs outage cannot fill the
+          # node's /var; past the cap the oldest buffered logs are dropped.
+          - maxDiskUsage: 10GB
+        extraArgs:
+          # 512KiB/s compressed per node, ~170x normal traffic. Spreads out the
+          # backlog after an outage or checkpoint loss instead of sending it at
+          # once, which OOM-killed VictoriaLogs on first rollout.
+          remoteWrite.rateLimit: "524288"
+        k8sCollector:
+          enabled: true
+          includePodLabels: true
+          streamFields:
+            - kubernetes.pod_namespace
+            - kubernetes.pod_name
+            - kubernetes.container_name
+            - kubernetes.pod_labels.app.kubernetes.io/name
+          decolorizeFields:
+            - _msg
