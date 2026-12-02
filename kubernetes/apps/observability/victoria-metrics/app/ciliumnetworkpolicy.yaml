@@ -155,6 +155,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: victoria-logs-mcp
         - matchLabels:
+            app.kubernetes.io/name: vlagent
+            app.kubernetes.io/instance: victoria-metrics
+        - matchLabels:
             app.kubernetes.io/component: opentelemetry-collector
             app.kubernetes.io/instance: observability.unifi-netflow
         - matchLabels:
