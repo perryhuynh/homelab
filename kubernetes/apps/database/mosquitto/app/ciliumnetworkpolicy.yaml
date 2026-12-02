@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mosquitto
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: mosquitto
+      app.kubernetes.io/instance: mosquitto
+      app.kubernetes.io/name: mosquitto
+  ingress:
+    - fromEndpoints:
+        # The second broker connects to the first through mosquitto-bridge.
+        - matchLabels:
+            app.kubernetes.io/instance: mosquitto
+            app.kubernetes.io/name: mosquitto
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app.kubernetes.io/controller: home-assistant
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app.kubernetes.io/name: teslamate
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: gatus
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: mqtt-exporter
+      toPorts:
+        - ports:
+            - port: "1883"
+              protocol: TCP
+    # UniFi controls which IoT clients can reach the MQTT LoadBalancer.
+    - fromCIDR:
+        - 192.168.50.0/24 # IoT VLAN 50
+      toPorts:
+        - ports:
+            - port: "1883"
+              protocol: TCP
