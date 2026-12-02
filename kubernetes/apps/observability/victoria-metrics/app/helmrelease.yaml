@@ -188,6 +188,19 @@ spec:
       monzoTemplate:
         enabled: false
       spec:
+        # The chart injects only a uid/gid when storage is set, and an explicit
+        # securityContext replaces useStrictSecurity, so spell out the full set.
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
         image:
           repository: prometheus/alertmanager
         secrets:
@@ -263,6 +276,13 @@ spec:
                 url: https://karma.perryhuynh.com
                 url_title: View in Karma
                 user_key_file: /etc/vm/secrets/alertmanager/PUSHOVER_USER_KEY
+    vmalert:
+      spec:
+        useStrictSecurity: true
+    internal:
+      vmauth:
+        spec:
+          useStrictSecurity: true
     kube-state-metrics:
       fullnameOverride: kube-state-metrics
       resources:
@@ -278,6 +298,7 @@ spec:
     vlsingle:
       enabled: true
       spec:
+        useStrictSecurity: true
         retentionPeriod: 90d
         resources:
           requests:
