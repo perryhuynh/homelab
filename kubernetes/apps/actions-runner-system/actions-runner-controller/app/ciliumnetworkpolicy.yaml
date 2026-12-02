@@ -8,9 +8,17 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: gha-rs-controller
-  # No listeners, probes or metrics. An empty rule keeps ingress in default deny.
+  # Metrics only. No other listeners or probes.
   ingress:
-    - {}
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

@@ -14,6 +14,11 @@ spec:
         tag: 0.15.1
       url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
   values:
+    # Controller and listener metrics, scraped by the PodMonitor.
+    metrics:
+      controllerManagerAddr: ":8080"
+      listenerAddr: ":8080"
+      listenerEndpoint: /metrics
     # The image already runs as 65532; the chart mounts an emptyDir at /tmp.
     podSecurityContext:
       runAsNonRoot: true
