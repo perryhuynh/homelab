@@ -33,7 +33,7 @@ spec:
         containers:
           server:
             image:
-              repository: mirror.gcr.io/valkey/valkey
+              repository: ghcr.io/valkey-io/valkey
               tag: 9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
             args:
               - --bind
@@ -94,7 +94,7 @@ spec:
                   - "ALL"
           exporter:
             image:
-              repository: mirror.gcr.io/oliver006/redis_exporter
+              repository: ghcr.io/oliver006/redis_exporter
               tag: v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
             env:
               REDIS_ADDR: redis://127.0.0.1:6379
