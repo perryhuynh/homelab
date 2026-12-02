@@ -13,6 +13,17 @@ spec:
       ref:
         tag: 0.19.3
       url: oci://ghcr.io/prometheus-community/charts/prometheus-smartctl-exporter
+  postRenderers:
+    - kustomize:
+        patches:
+          # SMART collection only needs local disks.
+          - target:
+              kind: DaemonSet
+              labelSelector: app.kubernetes.io/instance=smartctl-exporter
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
   values:
     fullnameOverride: *app
     resources:
