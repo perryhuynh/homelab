@@ -551,6 +551,10 @@ spec:
       valueFrom:
         fieldRef:
           fieldPath: spec.nodeName
+    - name: POD_IP
+      valueFrom:
+        fieldRef:
+          fieldPath: status.podIP
   resources:
     limits:
       memory: 256Mi
@@ -654,5 +658,7 @@ spec:
             - pull:
                 exporter:
                   prometheus:
-                    host: 0.0.0.0
+                    # The PodMonitor scrapes the pod IP, which is the node's
+                    # primary IP for this host-networked collector.
+                    host: "${env:POD_IP}"
                     port: 8888
