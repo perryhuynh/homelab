@@ -70,8 +70,6 @@ spec:
           enabled: false
         proxy:
           enabled: false
-        scheduler:
-          enabled: false
     kubelet:
       vmScrape:
         spec:
@@ -126,7 +124,14 @@ spec:
     kubeProxy:
       enabled: false
     kubeScheduler:
-      enabled: false
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
     vmsingle:
       spec:
         useStrictSecurity: true
