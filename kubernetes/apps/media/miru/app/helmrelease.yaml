@@ -11,118 +11,62 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 5.3.0
-      url: oci://ghcr.io/bjw-s-labs/helm/app-template
-      verify:
-        provider: cosign
-        matchOIDCIdentity:
-          - issuer: "^https://token.actions.githubusercontent.com$"
-            subject: "^https://github.com/bjw-s-labs/helm-charts.*$"
+        tag: 1.8.0
+      url: oci://ghcr.io/hononeko/charts/miru
   values:
-    controllers:
-      miru:
-        annotations:
-          reloader.stakater.com/auto: "true"
-        containers:
-          app:
-            image:
-              repository: ghcr.io/hononeko/miru
-              tag: 1.8.0@sha256:7b850df0b6e851331fe8213d9565e3481226effba0c7a9e711ee6c114a3179d0
-            env:
-              TZ: America/Los_Angeles
-              MIRU_PORT: &port 8080
-              MIRU_TRUST_PROXY_HEADERS: "true"
-              AUTH_MODE: oidc
-              # 1.0.0 does not default this on with AUTH_MODE=oidc
-              OIDC_ENABLED: "true"
-              AUTH_COOKIE_SECURE: "true"
-              OIDC_DISPLAY_NAME: Authelia
-              OIDC_ISSUER_URL: https://auth.perryhuynh.com
-              OIDC_REDIRECT_URI: https://miru.perryhuynh.com/api/v1/auth/oidc/callback
-              OIDC_POST_LOGOUT_REDIRECT_URI: https://miru.perryhuynh.com/login
-              OIDC_SCOPES: openid,profile,email,groups
-              OIDC_ADMIN_GROUPS: admins
-              OIDC_USER_GROUPS: people
-              METRICS_ENABLED: "true"
-              # Tautulli API at /api/v2, read by Seerr for watch data.
-              ENABLE_TAUTULLI_COMPAT_API: "true"
-              METRICS_PORT: &metricsPort 9090
-            envFrom:
-              - secretRef:
-                  name: miru
-            probes:
-              liveness: &probe
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: *port
-                  periodSeconds: 10
-                  timeoutSeconds: 5
-                  failureThreshold: 3
-              readiness:
-                <<: *probe
-                spec:
-                  httpGet:
-                    path: /readyz
-                    port: *port
-                  periodSeconds: 10
-                  timeoutSeconds: 5
-                  failureThreshold: 3
-              startup:
-                <<: *probe
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: *port
-                  periodSeconds: 5
-                  failureThreshold: 30
-            resources:
-              limits:
-                memory: 1Gi
-              requests:
-                cpu: 10m
-                memory: 256Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop:
-                  - "ALL"
-              readOnlyRootFilesystem: true
-    defaultPodOptions:
-      automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        fsGroup: 10001
-        fsGroupChangePolicy: OnRootMismatch
-        seccompProfile:
-          type: RuntimeDefault
+    # The chart pins the image to its own release, so the chart tag sets the app version.
+    workload:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 256Mi
+      limits:
+        cpu: null
+        memory: 1Gi
+    server:
+      trustProxyHeaders: true
+    auth:
+      mode: oidc
+      cookieSecure: "true"
+      oidc:
+        enabled: true
+        displayName: Authelia
+        issuerUrl: https://auth.perryhuynh.com
+        redirectUri: https://miru.perryhuynh.com/api/v1/auth/oidc/callback
+        postLogoutRedirectUri: https://miru.perryhuynh.com/login
+        scopes: openid,profile,email,groups
+        adminGroups: admins
+        userGroups: people
+    # AUTH_SESSION_SECRET, MIRU_ENCRYPTION_KEY, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET
+    existingSecret: *app
+    # Tautulli API at /api/v2, read by Seerr for watch data.
+    tautulliCompat:
+      enabled: true
     persistence:
-      data:
-        existingClaim: *app
-        globalMounts:
-          - path: /data
-      tmp:
-        type: emptyDir
-    route:
-      app:
-        hostnames:
-          - "{{ .Release.Name }}.perryhuynh.com"
-        parentRefs:
-          - name: envoy-internal
-            namespace: networking
-            sectionName: https
-    service:
-      app:
-        ports:
-          http:
-            port: *port
-          metrics:
-            port: *metricsPort
-    serviceMonitor:
-      app:
-        endpoints:
-          - port: metrics
+      existingClaim: *app
+    extraEnv:
+      - name: TZ
+        value: America/Los_Angeles
+    httpRoute:
+      enabled: true
+      hostnames:
+        - miru.perryhuynh.com
+      parentRefs:
+        - name: envoy-internal
+          namespace: networking
+          sectionName: https
+    metrics:
+      enabled: true
+      port: 9090
+      serviceMonitor:
+        enabled: true
+        interval: 1m
+      grafanaOperator:
+        enabled: true
+        instanceSelector:
+          matchLabels:
+            dashboards: grafana
+        allowCrossNamespaceImport: true
+        folder: media
