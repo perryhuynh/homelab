@@ -296,9 +296,6 @@ spec:
       spec:
         tolerations:
           - operator: Exists
-        podMetadata:
-          annotations:
-            kubernetes.io/egress-bandwidth: 4M
         # Requests move the pods out of BestEffort, which is evicted first under
         # node pressure. With the memory request equal to the limit, the kubelet
         # evicts the agent only after pods using more than they requested.
