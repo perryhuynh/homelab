@@ -86,6 +86,8 @@ spec:
               DATA_DIR: /profile
               DOWNLOAD_DIR: /downloads
               TIMEOUT: "60000"
+              XDG_CACHE_HOME: /tmp/browserless-cache
+              XDG_CONFIG_HOME: /tmp/browserless-config
             probes:
               liveness:
                 enabled: true
@@ -113,11 +115,12 @@ spec:
                 memory: 4Gi
               requests:
                 cpu: 10m
-            # browserless launches Chromium with --no-sandbox, so no capabilities are needed
+            # Browserless runs Chromium without its sandbox under RuntimeDefault.
             securityContext:
               capabilities:
                 drop:
                   - "ALL"
+              readOnlyRootFilesystem: true
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
