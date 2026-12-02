@@ -112,3 +112,233 @@ spec:
         - ports:
             - port: "9292"
               protocol: TCP
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-internal
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+  ingress:
+    # LAN clients (the preserved client address counts as world, with
+    # externalTrafficPolicy Local) and in-cluster pods that reach the gateway
+    # through the split-DNS hostnames.
+    - fromEntities:
+        - world
+        - cluster
+      toPorts:
+        - ports:
+            - port: "10080"
+              protocol: TCP
+            - port: "10443"
+              protocol: TCP
+            - port: "10443" # HTTP/3 (QUIC)
+              protocol: UDP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "19002" # shutdown-manager probes
+              protocol: TCP
+            - port: "19003" # Envoy probes
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "19001"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # xDS configuration from the Envoy Gateway controller.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: gateway-helm
+            app.kubernetes.io/instance: envoy-gateway
+            control-plane: envoy-gateway
+      toPorts:
+        - ports:
+            - port: "18000"
+              protocol: TCP
+    # The Authelia ext-authz check used by the SecurityPolicies.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: authelia
+            app.kubernetes.io/instance: authelia
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    # Backends of the HTTPRoutes attached to envoy-internal, grouped by port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: actual
+            app.kubernetes.io/instance: actual
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: atuin
+            app.kubernetes.io/instance: atuin
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: paperless
+            app.kubernetes.io/instance: paperless
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: autobrr
+            app.kubernetes.io/instance: autobrr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: prowlarr
+            app.kubernetes.io/instance: prowlarr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: qbittorrent
+            app.kubernetes.io/instance: qbittorrent
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: qui
+            app.kubernetes.io/instance: qui
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: radarr
+            app.kubernetes.io/instance: radarr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: sonarr
+            app.kubernetes.io/instance: sonarr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: suwayomi
+            app.kubernetes.io/instance: suwayomi
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: tautulli
+            app.kubernetes.io/instance: tautulli
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app.kubernetes.io/name: teslamate
+            app.kubernetes.io/instance: teslamate
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: changedetection
+            app.kubernetes.io/instance: changedetection
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: kavita
+            app.kubernetes.io/instance: kavita
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: it-tools
+            app.kubernetes.io/instance: it-tools
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: karma
+            app.kubernetes.io/instance: karma
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app.kubernetes.io/name: miru
+            app.kubernetes.io/instance: miru
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app.kubernetes.io/name: konflate
+            app.kubernetes.io/instance: konflate
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: trek
+            app.kubernetes.io/instance: trek
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: thelounge
+            app.kubernetes.io/instance: thelounge
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: flux-system
+            app.kubernetes.io/name: flux-operator
+            app.kubernetes.io/instance: flux-operator
+      toPorts:
+        - ports:
+            - port: "9080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kguardian
+            app.kubernetes.io/name: kguardian-frontend
+            app.kubernetes.io/instance: kguardian
+      toPorts:
+        - ports:
+            - port: "5173"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app.kubernetes.io/name: home-assistant
+            app.kubernetes.io/instance: home-assistant
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+            - port: "12321" # code-server
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app: grafana
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: hubble-ui
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # The Ceph manager dashboard. The manager runs on the host network.
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "7000"
+              protocol: TCP
