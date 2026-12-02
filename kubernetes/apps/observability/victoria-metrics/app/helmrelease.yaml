@@ -21,6 +21,10 @@ spec:
   timeout: 15m
   values:
     fullnameOverride: victoria-metrics
+    global:
+      image:
+        # Pull from Quay instead of Docker Hub
+        registry: quay.io
     victoria-metrics-operator:
       fullnameOverride: victoria-metrics-operator
       crds:
@@ -68,6 +72,34 @@ spec:
           enabled: false
         scheduler:
           enabled: false
+    kubelet:
+      vmScrape:
+        spec:
+          # This list replaces the chart's rules, which also copy every node label onto each series
+          relabelConfigs:
+            - sourceLabels: [__metrics_path__]
+              targetLabel: metrics_path
+            - targetLabel: job
+              replacement: kubelet
+    kubeApiServer:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              metricRelabelConfigs:
+                # Keep fewer latency buckets than the default set
+                - action: drop
+                  regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+                  sourceLabels: [__name__, le]
+                # Large, rarely used histogram families
+                - action: drop
+                  regex: (apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_storage_list_duration_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_events_sizes|apiserver_watch_list_duration_seconds|etcd_request_duration_seconds)_(bucket|count|sum)
+                  sourceLabels: [__name__]
+              port: https
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                serverName: kubernetes
     # Talos serves etcd metrics over plain HTTP on 2381 (talos/patches/control-plane/00-cluster.yaml.tpl)
     kubeEtcd:
       service:
@@ -97,6 +129,7 @@ spec:
       enabled: false
     vmsingle:
       spec:
+        useStrictSecurity: true
         retentionPeriod: 400d
         extraArgs:
           dedup.minScrapeInterval: 60s
@@ -112,7 +145,21 @@ spec:
               storage: 150Gi
     vmagent:
       spec:
+        useStrictSecurity: true
         scrapeInterval: 60s
+        # Clamp the intervals other charts set on their monitors to the 60s that vmsingle dedups to
+        minScrapeInterval: 60s
+        maxScrapeInterval: 60s
+        # On another node, vmagent keeps scraping into its queue while the vmsingle node restarts
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: vmsingle
+                  topologyKey: kubernetes.io/hostname
         extraArgs:
           # Hides dropped targets and pre-relabel labels on the targets page
           promscrape.dropOriginalLabels: "true"
@@ -141,6 +188,8 @@ spec:
       monzoTemplate:
         enabled: false
       spec:
+        image:
+          repository: prometheus/alertmanager
         secrets:
           - alertmanager
         resources:
