@@ -294,6 +294,11 @@ spec:
     vlagent:
       enabled: true
       spec:
+        # With the collector on, the operator keeps root, which reading the node's
+        # root-owned log files and writing its checkpoints need, but drops every
+        # capability and privilege escalation, mounts the root filesystem read-only
+        # and applies the RuntimeDefault seccomp profile.
+        useStrictSecurity: true
         tolerations:
           - operator: Exists
         # Requests move the pods out of BestEffort, which is evicted first under
