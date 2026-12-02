@@ -5,7 +5,7 @@ kind: CiliumNetworkPolicy
 metadata:
   name: home-assistant
 spec:
-  description: Only envoy-internal and ha-mcp may reach Home Assistant and code-server over the pod network
+  description: Only envoy-internal and ha-mcp may reach Home Assistant and code-server over the pod network; it reaches DNS, MQTT, the IoT VLAN and the internet
   # Covers eth0 only; the Multus IoT interface (eth1) bypasses Cilium.
   endpointSelector:
     matchLabels:
@@ -32,4 +32,54 @@ spec:
       toPorts:
         - ports:
             - port: "8123"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # MQTT broker.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            app.kubernetes.io/name: mosquitto
+            app.kubernetes.io/instance: mosquitto
+      toPorts:
+        - ports:
+            - port: "1883"
+              protocol: TCP
+    # IoT devices. Integrations use many ports (HTTP, Cast 8009, CoAP, 631, 6053,
+    # SNMP and vendor ports), so the whole VLAN is open, including its broadcasts.
+    - toCIDR:
+        - 192.168.50.0/24
+    # Multicast and broadcast discovery (mDNS, SSDP).
+    - toCIDR:
+        - 224.0.0.0/4
+        - 255.255.255.255/32
+      toPorts:
+        - ports:
+            - port: "5353"
+              protocol: UDP
+            - port: "1900"
+              protocol: UDP
+    # Cloud integrations (HTTPS, AWS IoT MQTT over TLS) and HACS/code-server
+    # downloads. Private ranges are excluded so the pod cannot reach the LAN or other pods.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+            - port: "8883"
               protocol: TCP
