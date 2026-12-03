@@ -244,7 +244,7 @@ spec:
                   storage: 1Gi
       config:
         route:
-          receiver: pushover
+          receiver: default
           group_by: ["alertname", "cluster", "job"]
           group_interval: 5m
           group_wait: 1m
@@ -257,7 +257,7 @@ spec:
               group_interval: 5m
               group_wait: 0s
               repeat_interval: 5m
-            - receiver: pushover
+            - receiver: default
               matchers: ['severity = "critical"']
         inhibit_rules:
           - equal: ["alertname", "namespace"]
@@ -268,7 +268,32 @@ spec:
           - name: heartbeat
             webhook_configs:
               - url_file: /etc/vm/secrets/alertmanager/HEARTBEAT_URL
-          - name: pushover
+          # Every alert goes to both Discord and Pushover.
+          - name: default
+            discord_configs:
+              - message: |-
+                  {{- range .Alerts }}
+                  {{- if ne .Annotations.description "" }}
+                  {{ .Annotations.description }}
+                  {{- else if ne .Annotations.summary "" }}
+                  {{ .Annotations.summary }}
+                  {{- else if ne .Annotations.message "" }}
+                  {{ .Annotations.message }}
+                  {{- else }}
+                  Alert description not available
+                  {{- end }}
+                  {{- if gt (len .Labels.SortedPairs) 0 }}
+                  {{- range .Labels.SortedPairs }}
+                  **{{ .Name }}:** {{ .Value }}
+                  {{- end }}
+                  {{- end }}
+                  {{ "" }}
+                  {{- end }}
+                  [View in Karma](https://karma.perryhuynh.com)
+                send_resolved: true
+                title: >-
+                  [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
+                webhook_url_file: /etc/vm/secrets/alertmanager/DISCORD_WEBHOOK_URL
             pushover_configs:
               - html: true
                 message: |-
