@@ -141,7 +141,6 @@ spec:
         resources:
           requests:
             cpu: 10m
-            memory: 4Gi
           limits:
             memory: 4Gi
         storage:
@@ -214,7 +213,6 @@ spec:
         resources:
           requests:
             cpu: 10m
-            memory: 128Mi
           limits:
             memory: 128Mi
         storage:
@@ -287,8 +285,6 @@ spec:
       spec:
         useStrictSecurity: true
         resources:
-          requests:
-            memory: 256Mi
           limits:
             memory: 256Mi
     internal:
@@ -296,8 +292,6 @@ spec:
         spec:
           useStrictSecurity: true
           resources:
-            requests:
-              memory: 128Mi
             limits:
               memory: 128Mi
     kube-state-metrics:
