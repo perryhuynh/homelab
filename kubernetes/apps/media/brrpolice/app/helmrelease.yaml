@@ -57,7 +57,7 @@ spec:
                   periodSeconds: 10
             resources:
               limits:
-                memory: 128Mi
+                memory: 64Mi
               requests:
                 cpu: 10m
             securityContext:
