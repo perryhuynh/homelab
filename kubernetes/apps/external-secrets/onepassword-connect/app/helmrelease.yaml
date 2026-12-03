@@ -24,6 +24,9 @@ spec:
           enabled: true
       credentialsName: onepassword-connect-secret
       sync:
+        resources:
+          limits:
+            memory: 128Mi
         imageRepository: ghcr.io/1password/connect-sync
   postRenderers:
     - kustomize:
