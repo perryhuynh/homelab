@@ -25,13 +25,22 @@ spec:
       serviceAccountTokenCreate: false
     image:
       repository: ghcr.io/external-secrets/external-secrets
+    resources:
+      limits:
+        memory: 256Mi
     webhook:
+      resources:
+        limits:
+          memory: 128Mi
       image:
         repository: ghcr.io/external-secrets/external-secrets
       serviceMonitor:
         enabled: true
         interval: 1m
     certController:
+      resources:
+        limits:
+          memory: 256Mi
       image:
         repository: ghcr.io/external-secrets/external-secrets
       serviceMonitor:
