@@ -97,8 +97,8 @@ spec:
     # In-cluster clients of the Alertmanager API.
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: karma
-            app.kubernetes.io/instance: karma
+            app.kubernetes.io/name: jarvis
+            app.kubernetes.io/instance: jarvis
         - matchLabels:
             app: grafana
         - matchLabels:

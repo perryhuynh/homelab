@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: jarvis
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      ref:
+        tag: 2.2.1
+      url: oci://ghcr.io/kj187/charts/jarvis
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: "^https://token.actions.githubusercontent.com$"
+            subject: '^https://github\.com/kj187/jarvis/\.github/workflows/chart-release\.yml@refs/(heads/main|tags/v[0-9].*)$'
+  values:
+    config:
+      allowedHosts: jarvis.perryhuynh.com
+      allowedOrigins: https://jarvis.perryhuynh.com
+    clusters:
+      - name: homelab
+        alertmanagerUrl: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
+    leaderElection:
+      podLabel:
+        enabled: false
+    persistence:
+      enabled: true
+      storageClass: ceph-block
+      size: 1Gi
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 256Mi

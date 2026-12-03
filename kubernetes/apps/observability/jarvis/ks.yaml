@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app karma
+  name: &app jarvis
   namespace: &namespace observability
 spec:
   commonMetadata:
@@ -14,7 +14,7 @@ spec:
   dependsOn:
     - name: victoria-metrics
   interval: 1h
-  path: ./kubernetes/apps/observability/karma/app
+  path: ./kubernetes/apps/observability/jarvis/app
   postBuild:
     substitute:
       APP: *app

@@ -3,12 +3,12 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: karma
+  name: jarvis
 spec:
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/name: karma
-      app.kubernetes.io/instance: karma
+      app.kubernetes.io/name: jarvis
+      app.kubernetes.io/instance: jarvis
   ingress:
     # Kubelet probes.
     - fromEntities:
@@ -34,7 +34,7 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # The backend polls alerts and proxies silence management requests.
+    # Jarvis polls alerts and manages silences through the Alertmanager API.
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: vmalertmanager

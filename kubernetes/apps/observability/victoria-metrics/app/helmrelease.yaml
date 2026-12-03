@@ -302,8 +302,8 @@ spec:
                   [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}
                 token_file: /etc/vm/secrets/alertmanager/PUSHOVER_TOKEN
                 ttl: 24h
-                url: https://karma.perryhuynh.com
-                url_title: View in Karma
+                url: https://jarvis.perryhuynh.com
+                url_title: View in Jarvis
                 user_key_file: /etc/vm/secrets/alertmanager/PUSHOVER_USER_KEY
     vmalert:
       spec:
