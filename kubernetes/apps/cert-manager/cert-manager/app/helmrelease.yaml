@@ -19,6 +19,17 @@ spec:
     replicaCount: 1
     dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
     dns01RecursiveNameserversOnly: true
+    resources:
+      limits:
+        memory: 128Mi
+    cainjector:
+      resources:
+        limits:
+          memory: 384Mi
+    webhook:
+      resources:
+        limits:
+          memory: 128Mi
     prometheus:
       enabled: true
       servicemonitor:
