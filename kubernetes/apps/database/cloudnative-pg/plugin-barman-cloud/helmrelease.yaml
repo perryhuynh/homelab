@@ -19,6 +19,9 @@ spec:
           - issuer: "^https://token.actions.githubusercontent.com$"
             subject: "^https://github.com/cloudnative-pg/charts.*$"
   values:
+    resources:
+      limits:
+        memory: 256Mi
     namespaceOverride: database
     replicaCount: 2
     topologySpreadConstraints:

@@ -9,6 +9,13 @@ spec:
     name: postgres
   instances: 3
   type: rw
+  template:
+    spec:
+      containers:
+        - name: pgbouncer
+          resources:
+            limits:
+              memory: 128Mi
   pgbouncer:
     poolMode: transaction
     parameters:
