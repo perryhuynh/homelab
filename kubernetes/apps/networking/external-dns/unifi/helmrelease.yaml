@@ -34,6 +34,9 @@ spec:
               secretKeyRef:
                 name: &secret external-dns-unifi
                 key: UNIFI_API_KEY
+        resources:
+          limits:
+            memory: 64Mi
         livenessProbe:
           httpGet:
             path: /healthz
@@ -58,6 +61,9 @@ spec:
     domainFilters:
       - perryhuynh.com
       - internal
+    resources:
+      limits:
+        memory: 128Mi
     serviceMonitor:
       enabled: true
     podAnnotations:

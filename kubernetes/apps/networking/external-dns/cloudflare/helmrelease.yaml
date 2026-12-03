@@ -52,6 +52,9 @@ spec:
     txtOwnerId: default
     domainFilters:
       - "perryhuynh.com"
+    resources:
+      limits:
+        memory: 128Mi
     serviceMonitor:
       enabled: true
     podAnnotations:
