@@ -199,6 +199,10 @@ spec:
         # Replicas peer over gossip on 9094 and dedup notifications. The chart
         # points vmalert at every replica.
         replicaCount: 2
+        # A restarted replica gets a new pod IP. Stop retrying the old one after
+        # 5m instead of the 6h default; the DNS peers rejoin the new address.
+        extraArgs:
+          cluster.reconnect-timeout: 5m
         podDisruptionBudget:
           minAvailable: 1
         topologySpreadConstraints:
