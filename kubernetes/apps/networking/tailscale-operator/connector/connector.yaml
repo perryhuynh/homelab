@@ -5,6 +5,7 @@ kind: Connector
 metadata:
   name: app-connector
 spec:
+  proxyClass: connector-resources
   appConnector:
     routes:
       - 192.168.1.0/24
@@ -19,5 +20,6 @@ kind: Connector
 metadata:
   name: &name exit-node
 spec:
+  proxyClass: connector-resources
   hostname: homelab-egress
   exitNode: true
