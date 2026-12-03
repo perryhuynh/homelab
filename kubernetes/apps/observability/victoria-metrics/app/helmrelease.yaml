@@ -142,7 +142,7 @@ spec:
           requests:
             cpu: 10m
           limits:
-            memory: 8Gi
+            memory: 4Gi
         storage:
           storageClassName: ceph-block
           resources:
@@ -214,7 +214,7 @@ spec:
           requests:
             cpu: 10m
           limits:
-            memory: 256Mi
+            memory: 128Mi
         storage:
           volumeClaimTemplate:
             spec:
@@ -284,10 +284,16 @@ spec:
     vmalert:
       spec:
         useStrictSecurity: true
+        resources:
+          limits:
+            memory: 256Mi
     internal:
       vmauth:
         spec:
           useStrictSecurity: true
+          resources:
+            limits:
+              memory: 128Mi
     kube-state-metrics:
       fullnameOverride: kube-state-metrics
       resources:
