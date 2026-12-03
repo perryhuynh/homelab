@@ -31,6 +31,8 @@ spec:
       name: kube-dns
       clusterIP: "10.43.0.10"
     replicaCount: 2
+    podDisruptionBudget:
+      minAvailable: 1
     servers:
       - zones:
           - zone: .
