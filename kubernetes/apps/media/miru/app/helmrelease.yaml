@@ -13,6 +13,11 @@ spec:
       ref:
         tag: 1.9.0
       url: oci://ghcr.io/hononeko/charts/miru
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: '^https://token\.actions\.githubusercontent\.com$'
+            subject: '^https://github\.com/hononeko/miru/\.github/workflows/cd\.yml@refs/heads/main$'
   values:
     # The chart pins the image to its own release, so the chart tag sets the app version.
     workload:
