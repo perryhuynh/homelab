@@ -21,6 +21,10 @@ spec:
   values:
     fullnameOverride: reloader
     reloader:
+      deployment:
+        resources:
+          limits:
+            memory: 512Mi
       readOnlyRootFileSystem: true
       podMonitor:
         enabled: true
