@@ -79,7 +79,7 @@ spec:
             resources:
               limits:
                 cpu: 2
-                memory: '${ANUBIS_MEM_LIMIT:="512Mi"}'
+                memory: '${ANUBIS_MEM_LIMIT:="128Mi"}'
               requests:
                 cpu: 10m
             securityContext:
