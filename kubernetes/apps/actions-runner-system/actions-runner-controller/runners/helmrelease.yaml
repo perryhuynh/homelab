@@ -40,6 +40,9 @@ spec:
             type: RuntimeDefault
         containers:
           - name: listener
+            resources:
+              limits:
+                memory: 128Mi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -53,6 +56,9 @@ spec:
       spec:
         containers:
           - name: runner
+            resources:
+              limits:
+                memory: 1Gi
             image: ghcr.io/home-operations/actions-runner:2.338.2@sha256:2dd7caa094a425c041539447cb0e6ae63cda10b5242773764683b695b8fa5613
             command:
               - "/home/runner/run.sh"
