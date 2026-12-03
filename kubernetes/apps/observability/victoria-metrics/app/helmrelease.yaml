@@ -273,14 +273,18 @@ spec:
             discord_configs:
               - message: |-
                   {{- range .Alerts }}
+                  {{- if ne .Annotations.summary "" }}
+                  **{{ .Annotations.summary }}**
+                  {{- end }}
                   {{- if ne .Annotations.description "" }}
                   {{ .Annotations.description }}
-                  {{- else if ne .Annotations.summary "" }}
-                  {{ .Annotations.summary }}
-                  {{- else if ne .Annotations.message "" }}
+                  {{- end }}
+                  {{- if and (eq .Annotations.summary "") (eq .Annotations.description "") }}
+                  {{- if ne .Annotations.message "" }}
                   {{ .Annotations.message }}
                   {{- else }}
                   Alert description not available
+                  {{- end }}
                   {{- end }}
                   {{- if gt (len .Labels.SortedPairs) 0 }}
                   {{- range .Labels.SortedPairs }}
@@ -298,14 +302,18 @@ spec:
               - html: true
                 message: |-
                   {{- range .Alerts }}
+                    {{- if ne .Annotations.summary "" }}
+                      <b>{{ .Annotations.summary }}</b>
+                    {{- end }}
                     {{- if ne .Annotations.description "" }}
                       {{ .Annotations.description }}
-                    {{- else if ne .Annotations.summary "" }}
-                      {{ .Annotations.summary }}
-                    {{- else if ne .Annotations.message "" }}
+                    {{- end }}
+                    {{- if and (eq .Annotations.summary "") (eq .Annotations.description "") }}
+                      {{- if ne .Annotations.message "" }}
                       {{ .Annotations.message }}
-                    {{- else }}
+                      {{- else }}
                       Alert description not available
+                      {{- end }}
                     {{- end }}
                     {{- if gt (len .Labels.SortedPairs) 0 }}
                       <small>
