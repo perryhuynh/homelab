@@ -18,6 +18,9 @@ spec:
       staticPath: /run/cdi
       dynamicPath: /run/cdi
     kubeletPlugin:
+      resources:
+        limits:
+          memory: 128Mi
       privileged: true
       healthMonitoring:
         enabled: false

@@ -15,6 +15,9 @@ spec:
       url: oci://ghcr.io/piraeusdatastore/helm-charts/snapshot-controller
   values:
     controller:
+      resources:
+        limits:
+          memory: 128Mi
       serviceMonitor:
         create: true
     webhook:
