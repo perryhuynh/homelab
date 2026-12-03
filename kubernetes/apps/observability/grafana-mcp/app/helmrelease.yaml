@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 0.38.1
+        tag: 0.39.0
       url: oci://ghcr.io/grafana-community/helm-charts/grafana-mcp
   values:
     extraArgs:
