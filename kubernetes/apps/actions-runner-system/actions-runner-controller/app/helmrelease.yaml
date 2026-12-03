@@ -14,6 +14,9 @@ spec:
         tag: 0.15.1
       url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
   values:
+    resources:
+      limits:
+        memory: 256Mi
     # Controller and listener metrics, scraped by the PodMonitor.
     metrics:
       controllerManagerAddr: ":8080"
