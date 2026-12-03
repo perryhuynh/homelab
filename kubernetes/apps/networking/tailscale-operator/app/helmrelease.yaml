@@ -23,6 +23,9 @@ spec:
       mode: "true"
     operatorConfig:
       logging: "debug"
+      resources:
+        limits:
+          memory: 256Mi
       # tsnet state lives in the operator Secret (kubestore); $HOME/.config only holds
       # logs and caches. HOME=/tmp because /root is root-only and the chart has no
       # extra volumes, so the root filesystem stays writable.
