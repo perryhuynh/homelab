@@ -41,9 +41,25 @@ spec:
         - ports:
             - port: "8428"
               protocol: TCP
-  # The single-node backend serves requests and writes to its mounted volume.
+  # Otherwise the backend only serves requests and writes to its mounted volume.
   egress:
-    - {}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+    # -vmalert.proxyURL serves /api/v1/alerts and /api/v1/rules from vmalert.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmalert
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
@@ -225,6 +241,15 @@ spec:
             - port: "8080"
               protocol: TCP
             - port: "8435"
+              protocol: TCP
+    # VMSingle proxies /api/v1/alerts and /api/v1/rules here.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmsingle
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
   egress:
     - toEndpoints:
