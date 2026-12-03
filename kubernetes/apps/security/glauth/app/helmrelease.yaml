@@ -21,6 +21,9 @@ spec:
   values:
     controllers:
       glauth:
+        replicas: 2
+        podDisruptionBudget:
+          minAvailable: 1
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
