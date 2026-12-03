@@ -95,6 +95,17 @@ spec:
         - ports:
             - port: "9093"
               protocol: TCP
+    # Cluster gossip between replicas.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmalertmanager
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "9094"
+              protocol: TCP
+            - port: "9094"
+              protocol: UDP
   egress:
     - toEndpoints:
         - matchLabels:
@@ -104,6 +115,16 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmalertmanager
+            app.kubernetes.io/instance: victoria-metrics
+      toPorts:
+        - ports:
+            - port: "9094"
+              protocol: TCP
+            - port: "9094"
+              protocol: UDP
     # The config-reloader reads the generated config Secret from the API.
     - toEntities:
         - kube-apiserver

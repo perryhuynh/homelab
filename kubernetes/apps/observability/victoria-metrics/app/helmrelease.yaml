@@ -196,6 +196,19 @@ spec:
       monzoTemplate:
         enabled: false
       spec:
+        # Replicas peer over gossip on 9094 and dedup notifications. The chart
+        # points vmalert at every replica.
+        replicaCount: 2
+        podDisruptionBudget:
+          minAvailable: 1
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: vmalertmanager
+                app.kubernetes.io/instance: victoria-metrics
         # The chart injects only a uid/gid when storage is set, and an explicit
         # securityContext replaces useStrictSecurity, so spell out the full set.
         securityContext:
@@ -287,6 +300,19 @@ spec:
     vmalert:
       spec:
         useStrictSecurity: true
+        # Both replicas evaluate every rule. Alertmanager dedups the alerts and
+        # vmsingle dedups the recording-rule samples.
+        replicaCount: 2
+        podDisruptionBudget:
+          minAvailable: 1
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: vmalert
+                app.kubernetes.io/instance: victoria-metrics
         resources:
           limits:
             memory: 256Mi
@@ -294,6 +320,18 @@ spec:
       vmauth:
         spec:
           useStrictSecurity: true
+          # vmalert's rule queries go through vmauth
+          replicaCount: 2
+          podDisruptionBudget:
+            minAvailable: 1
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vmauth
+                  app.kubernetes.io/instance: victoria-metrics-internal
           resources:
             limits:
               memory: 128Mi
