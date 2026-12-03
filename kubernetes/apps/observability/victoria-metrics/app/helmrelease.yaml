@@ -27,6 +27,9 @@ spec:
         registry: quay.io
     victoria-metrics-operator:
       fullnameOverride: victoria-metrics-operator
+      resources:
+        limits:
+          memory: 256Mi
       crds:
         cleanup:
           enabled: false
@@ -299,6 +302,8 @@ spec:
       resources:
         requests:
           cpu: 10m
+        limits:
+          memory: 256Mi
     prometheus-node-exporter:
       fullnameOverride: node-exporter
       resources:
