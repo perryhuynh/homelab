@@ -17,10 +17,10 @@ spec:
             app.kubernetes.io/instance: mosquitto
             app.kubernetes.io/name: mosquitto
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: home
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/controller: home-assistant
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: home
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: teslamate
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability

@@ -55,7 +55,7 @@ spec:
           protocol: StreamableHTTP
       - name: home-assistant
         static:
-          host: home-assistant-mcp.home.svc.cluster.local
+          host: home-assistant-mcp.default.svc.cluster.local
           port: 8086
           # /readonly hides and blocks ha-mcp's write tools (ha_call_service,
           # ha_write_file, ...), which the gateway's write-name filter does not catch
