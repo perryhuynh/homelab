@@ -34,7 +34,7 @@ spec:
               HA_MCP_CONFIG_DIR: /config
               HA_MCP_DISABLE_SETTINGS_UI: true
               HA_MCP_DISABLE_UPDATE_CHECK: true
-              HOMEASSISTANT_URL: http://home-assistant-app.home.svc.cluster.local:8123
+              HOMEASSISTANT_URL: http://home-assistant-app.default.svc.cluster.local:8123
               MCP_HEALTHZ: true
               MCP_HOST: 0.0.0.0
               MCP_PORT: &port 8086

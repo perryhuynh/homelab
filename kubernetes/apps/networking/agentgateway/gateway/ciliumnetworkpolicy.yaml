@@ -175,7 +175,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: home
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/controller: home-assistant-mcp
       toPorts:
         - ports:

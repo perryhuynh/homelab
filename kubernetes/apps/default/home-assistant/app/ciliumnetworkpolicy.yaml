@@ -27,7 +27,7 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: home
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: home-assistant-mcp
       toPorts:
         - ports:
