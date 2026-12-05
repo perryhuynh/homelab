@@ -13,7 +13,7 @@ spec:
     - ../../../../components/volsync
   dependsOn:
     - name: authelia
-      namespace: security
+      namespace: default
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: volsync
