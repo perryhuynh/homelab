@@ -74,7 +74,7 @@ spec:
             app.kubernetes.io/name: gatus-anubis
             app.kubernetes.io/instance: gatus-anubis
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: security
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: authelia-anubis
             app.kubernetes.io/instance: authelia-anubis
         - matchLabels:
@@ -96,7 +96,7 @@ spec:
     # Authelia's /jwks.json bypasses Anubis.
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: security
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/name: authelia
             app.kubernetes.io/instance: authelia
       toPorts:

@@ -1,7 +1,7 @@
 ---
 authentication_backend:
   ldap:
-    address: ldap://glauth.security.svc.cluster.local:389
+    address: ldap://glauth.default.svc.cluster.local:389
     implementation: glauth
     timeout: 5s
     start_tls: false
@@ -32,7 +32,7 @@ session:
       authelia_url: https://auth.perryhuynh.com
       default_redirection_url: https://status.perryhuynh.com
   redis:
-    host: authelia-valkey.security.svc.cluster.local
+    host: authelia-valkey.default.svc.cluster.local
 
 notifier:
   disable_startup_check: true
