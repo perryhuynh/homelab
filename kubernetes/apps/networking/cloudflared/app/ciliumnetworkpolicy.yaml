@@ -9,7 +9,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: cloudflared
   ingress:
-    # Kubelet probes hit /ready on the metrics listener.
+    # The kubelet uses the metrics listener for its probes.
     - fromEntities:
         - host
       toPorts:
