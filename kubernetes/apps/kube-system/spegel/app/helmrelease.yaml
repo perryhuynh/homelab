@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 0.8.1
+        tag: 0.8.3
       url: oci://ghcr.io/spegel-org/helm-charts/spegel
       verify:
         provider: cosign
