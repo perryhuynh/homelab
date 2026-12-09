@@ -94,7 +94,7 @@ spec:
               protocol: TCP
             - port: "8435"
               protocol: TCP
-    # In-cluster clients of the Alertmanager API.
+    # In-cluster clients of the Alertmanager API. tuppr holds silences during upgrades.
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: karma
@@ -107,6 +107,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
             app: notification-controller
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: system-upgrade
+            app.kubernetes.io/name: tuppr
       toPorts:
         - ports:
             - port: "9093"

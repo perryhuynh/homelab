@@ -23,3 +23,7 @@ spec:
     monitoring:
       serviceMonitor:
         enabled: true
+    silences:
+      enabled: true
+      alertmanager:
+        address: http://vmalertmanager-victoria-metrics.observability.svc.cluster.local:9093
