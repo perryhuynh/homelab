@@ -32,6 +32,11 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
+          # Envoy writes no files: its admin log goes to /dev/null and its certs
+          # are mounted. The controller copies this onto shutdown-manager, which
+          # writes its drain marker to its own /tmp emptyDir.
+          securityContext:
+            readOnlyRootFilesystem: true
       envoyPDB:
         minAvailable: 1
       envoyService:
