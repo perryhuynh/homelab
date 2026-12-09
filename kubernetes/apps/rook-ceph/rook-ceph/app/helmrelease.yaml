@@ -12,7 +12,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 1.21.3
+        tag: 1.21.4
       url: oci://ghcr.io/rook/rook-ceph
       verify:
         provider: cosign
