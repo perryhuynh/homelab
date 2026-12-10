@@ -12,7 +12,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 1.21.3
+        tag: 1.21.4
       url: oci://ghcr.io/rook/rook-ceph
       verify:
         provider: cosign
@@ -20,10 +20,6 @@ spec:
           - issuer: "^https://token.actions.githubusercontent.com$"
             subject: "^https://github.com/rook/rook.*$"
   values:
-    csi:
-      # The csi-metrics Service it selects no longer exists, so it matches nothing
-      serviceMonitor:
-        enabled: false
     image:
       repository: ghcr.io/rook/ceph
     monitoring:
