@@ -7,11 +7,12 @@ metadata:
 spec:
   proxyClass: connector-resources
   appConnector:
+    # Preconfigured routes for the addresses behind the tailnet policy grants.
+    # Other routes are discovered from DNS lookups.
     routes:
-      - 192.168.1.0/24
-      - 192.168.10.0/24
-      - 192.168.30.0/24
-      - 192.168.50.0/24
+      - 192.168.1.1/32 # unifi.internal
+      - 192.168.20.67/32 # mcp
+      - 192.168.20.200/32 # envoy-internal
   hostname: homelab-ingress
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/tailscale.com/connector_v1alpha1.json
