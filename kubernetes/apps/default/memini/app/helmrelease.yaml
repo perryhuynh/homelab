@@ -30,6 +30,7 @@ spec:
               MEMINI_EMBED_MODEL: openai/text-embedding-3-small
               MEMINI_CLIENT_DEFAULTS: '{"namespace_scope":"owner_tree"}'
               MEMINI_RECALL_EMBED_TIMEOUT: 5s
+              MEMINI_API_KEYS_FILE: /etc/memini/api-keys.yaml
             envFrom:
               - secretRef:
                   name: memini-secret
@@ -39,6 +40,14 @@ spec:
               requests:
                 cpu: 10m
     persistence:
+      api-keys:
+        enabled: true
+        type: secret
+        name: memini-api-keys
+        globalMounts:
+          - path: /etc/memini/api-keys.yaml
+            subPath: api-keys.yaml
+            readOnly: true
       data:
         enabled: false
       tmp:
@@ -58,8 +67,9 @@ spec:
           - backendRefs:
               - identifier: main
                 port: ui
-      # The REST API and MCP, gated by MEMINI_API_KEY
-      mcp:
+      # The REST API for the UI and memini clients. MCP goes through
+      # agentgateway (mcp.perryhuynh.com) instead.
+      api:
         enabled: true
         hostnames:
           - *host
@@ -70,9 +80,6 @@ spec:
               - identifier: main
                 port: http
             matches:
-              - path:
-                  type: PathPrefix
-                  value: /mcp
               - path:
                   type: PathPrefix
                   value: /v1

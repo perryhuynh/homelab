@@ -53,6 +53,17 @@ spec:
           host: konflate.flux-system.svc.cluster.local
           port: 8080
           protocol: StreamableHTTP
+      - name: memini
+        static:
+          host: memini.default.svc.cluster.local
+          port: 8080
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              # memini's non-admin agentgateway key (memini/app/externalsecret.yaml)
+              secretRef:
+                name: memini-mcp-auth
       - name: home-assistant
         static:
           host: home-assistant-mcp.default.svc.cluster.local

@@ -16,7 +16,7 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # The API and MCP on 8080, the admin UI on 8081.
+    # The REST API on 8080, the admin UI on 8081.
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: networking
@@ -26,6 +26,15 @@ spec:
             - port: "8080"
               protocol: TCP
             - port: "8081"
+              protocol: TCP
+    # MCP through the agentgateway mcp proxy.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            gateway.networking.k8s.io/gateway-name: mcp
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
