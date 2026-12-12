@@ -27,22 +27,6 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        defaultContainerOptionsStrategy: merge
-        defaultContainerOptions:
-          envFrom:
-            - secretRef:
-                name: authelia-secret
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - "ALL"
-            readOnlyRootFilesystem: true
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7.0@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
         containers:
           app:
             image:
@@ -56,6 +40,9 @@ spec:
               AUTHELIA_THEME: dark
               X_AUTHELIA_CONFIG: /config/configuration.yaml
               X_AUTHELIA_CONFIG_FILTERS: expand-env
+            envFrom:
+              - secretRef:
+                  name: authelia-secret
             probes:
               liveness:
                 enabled: true
@@ -84,6 +71,12 @@ spec:
                 cpu: 1
               requests:
                 cpu: 10m
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - "ALL"
+              readOnlyRootFilesystem: true
     defaultPodOptions:
       affinity:
         podAntiAffinity:
