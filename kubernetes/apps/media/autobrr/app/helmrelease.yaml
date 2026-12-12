@@ -23,22 +23,6 @@ spec:
       autobrr:
         annotations:
           reloader.stakater.com/auto: "true"
-        defaultContainerOptionsStrategy: merge
-        defaultContainerOptions:
-          envFrom:
-            - secretRef:
-                name: autobrr
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - "ALL"
-            readOnlyRootFilesystem: true
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7.0@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
         containers:
           app:
             image:
@@ -53,6 +37,9 @@ spec:
               AUTOBRR__METRICS_PORT: &metricsPort 9074
               AUTOBRR__PORT: &port 80
               AUTOBRR__DATABASE_TYPE: postgres
+            envFrom:
+              - secretRef:
+                  name: autobrr
             probes:
               liveness:
                 enabled: true
@@ -80,6 +67,12 @@ spec:
                 memory: 256Mi
               requests:
                 cpu: 10m
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - "ALL"
+              readOnlyRootFilesystem: true
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true

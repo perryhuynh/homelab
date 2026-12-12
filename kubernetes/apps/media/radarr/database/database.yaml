@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: radarr
+spec:
+  cluster:
+    name: postgres
+  name: radarr_main
+  owner: radarr
+  # Keep the database in PostgreSQL if this resource is deleted
+  databaseReclaimPolicy: retain
