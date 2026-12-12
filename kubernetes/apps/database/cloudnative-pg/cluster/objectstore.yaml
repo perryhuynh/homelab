@@ -6,7 +6,7 @@ metadata:
 spec:
   configuration:
     data:
-      compression: bzip2
+      compression: zstd
     destinationPath: s3://cloudnative-pg/
     endpointURL: https://${bucket_host}
     s3Credentials:
@@ -17,6 +17,6 @@ spec:
         name: cloudnative-pg-backup
         key: AWS_SECRET_ACCESS_KEY
     wal:
-      compression: bzip2
+      compression: zstd
       maxParallel: 4
   retentionPolicy: 30d

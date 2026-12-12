@@ -73,7 +73,7 @@ spec:
             severity: warning
         - alert: PGNoRecentBackups
           annotations:
-            summmary: Checks for a recent backup
+            summary: Checks for a recent backup
             description: Job {{ $labels.job }} has not completed in {{ humanizeDuration $value }}.
           # 36h
           expr: |-
