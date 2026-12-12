@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: atuin
+spec:
+  cluster:
+    name: postgres
+  name: atuin
+  login: true
+  # Keep the role in PostgreSQL if this resource is deleted
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: atuin-postgres-role
