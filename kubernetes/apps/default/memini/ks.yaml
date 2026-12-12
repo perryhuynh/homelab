@@ -9,13 +9,19 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  # Authelia in front of the admin UI only. /mcp and /v1 (memini-mcp) stay
+  # bearer-gated by MEMINI_API_KEY, since MCP clients cannot do a browser login.
+  components:
+    - ../../../../components/authelia
   dependsOn:
+    - name: authelia
     - name: memini-database
   interval: 1h
   path: ./kubernetes/apps/default/memini/app
   postBuild:
     substitute:
       APP: *app
+      AUTHELIA_ROUTE: memini-main
   prune: true
   sourceRef:
     kind: GitRepository
