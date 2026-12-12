@@ -40,6 +40,17 @@ spec:
   dependsOn:
     - name: cloudnative-pg-cluster
       namespace: database
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: >-
+        has(status.applied) && status.applied &&
+        has(status.observedGeneration) && status.observedGeneration == metadata.generation
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      current: >-
+        has(status.applied) && status.applied &&
+        has(status.observedGeneration) && status.observedGeneration == metadata.generation
   interval: 1h
   path: ./kubernetes/apps/media/prowlarr/database
   prune: true
