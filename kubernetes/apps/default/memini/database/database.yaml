@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: memini
+spec:
+  cluster:
+    name: postgres
+  name: memini
+  owner: memini
+  # Keep the database in PostgreSQL if this resource is deleted
+  databaseReclaimPolicy: retain
+  # vchord is untrusted, so the operator creates it as the superuser. memini's
+  # own CREATE EXTENSION IF NOT EXISTS then finds it and needs no privilege.
+  extensions:
+    - name: vector
+    - name: vchord
+      # Keep in step with the vchord image tag in cloudnative-pg/cluster/cluster.yaml
+      version: "1.5.0"

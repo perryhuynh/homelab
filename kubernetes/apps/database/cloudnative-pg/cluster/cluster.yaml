@@ -23,6 +23,15 @@ spec:
   superuserSecret:
     name: cloudnative-pg
   postgresql:
+    # VectorChord for memini's vector indexes. pgvector already ships in the
+    # system image. Changing either list restarts every instance.
+    shared_preload_libraries:
+      - vchord
+    extensions:
+      - name: vchord
+        image:
+          # renovate-image: datasource=docker depName=ghcr.io/pgsty/cnpg/vchord
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
     parameters:
       # The pooler needs at most 240 (3 pods x 8 databases x default_pool_size
       # 10), plus direct clients. Lowering this restarts the primary in place

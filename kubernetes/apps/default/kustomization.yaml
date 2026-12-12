@@ -17,6 +17,7 @@ resources:
   - ./home-assistant/ks.yaml
   - ./it-tools/ks.yaml
   - ./maddy/ks.yaml
+  - ./memini/ks.yaml
   - ./paperless/ks.yaml
   - ./teslamate/ks.yaml
   - ./thelounge/ks.yaml
