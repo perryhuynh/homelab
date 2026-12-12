@@ -24,9 +24,11 @@ spec:
     name: cloudnative-pg
   postgresql:
     parameters:
-      # 3 pooler pods x 8 app databases x default_pool_size 10 = 240 server
-      # connections at most, plus direct clients (autobrr, exporter, replicas)
-      max_connections: "300"
+      # The pooler needs at most 240 (3 pods x 8 databases x default_pool_size
+      # 10), plus direct clients. Lowering this restarts the primary in place
+      # (replicas must keep at least the primary's value), so do it in a
+      # planned write outage.
+      max_connections: "600"
       shared_buffers: 512MB
       # Fit the planner to the pod: a 2Gi memory limit and node-local SSDs
       effective_cache_size: 1536MB
