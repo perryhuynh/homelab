@@ -15,19 +15,7 @@ spec:
     namespace: flux-system
   wait: true
   patches:
-    - # Add Sops decryption to all Kustomizations
-      patch: |-
-        apiVersion: kustomize.toolkit.fluxcd.io/v1
-        kind: Kustomization
-        metadata:
-          name: not-used
-        spec:
-          decryption:
-            provider: sops
-      target:
-        group: kustomize.toolkit.fluxcd.io
-        kind: Kustomization
-    - # Add default timings to all Kustomizations
+    - # Set the retry interval for all Kustomizations
       patch: |-
         apiVersion: kustomize.toolkit.fluxcd.io/v1
         kind: Kustomization
@@ -35,10 +23,21 @@ spec:
           name: not-used
         spec:
           retryInterval: 2m
+      target:
+        group: kustomize.toolkit.fluxcd.io
+        kind: Kustomization
+    - # Set the timeout for Kustomizations that use the default
+      patch: |-
+        apiVersion: kustomize.toolkit.fluxcd.io/v1
+        kind: Kustomization
+        metadata:
+          name: not-used
+        spec:
           timeout: 10m
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization
+        labelSelector: "!flux.perryhuynh.com/custom-timeout"
     - # Add HelmRelease defaults to all Kustomizations
       patch: |-
         apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -59,7 +58,6 @@ spec:
                       name: RetryOnFailure
                   rollback:
                     cleanupOnFail: true
-                  timeout: 10m
                   upgrade:
                     cleanupOnFail: true
                     crds: CreateReplace
@@ -71,6 +69,17 @@ spec:
               target:
                 group: helm.toolkit.fluxcd.io
                 kind: HelmRelease
+            - patch: |-
+                apiVersion: helm.toolkit.fluxcd.io/v2
+                kind: HelmRelease
+                metadata:
+                  name: not-used
+                spec:
+                  timeout: 10m
+              target:
+                group: helm.toolkit.fluxcd.io
+                kind: HelmRelease
+                labelSelector: "!flux.perryhuynh.com/custom-timeout"
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization

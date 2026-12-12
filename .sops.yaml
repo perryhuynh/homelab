@@ -3,10 +3,6 @@ creation_rules:
   - path_regex: talos/.*\.sops\.ya?ml
     mac_only_encrypted: true
     age: "age16jt3lh4knprgtjdkt3st2w8ntqfc2czjkz20vf3gvnlxw92sqdjs3swhhz"
-  - path_regex: (bootstrap|kubernetes)/.*\.sops\.ya?ml
-    encrypted_regex: "^(data|stringData)$"
-    mac_only_encrypted: true
-    age: "age16jt3lh4knprgtjdkt3st2w8ntqfc2czjkz20vf3gvnlxw92sqdjs3swhhz"
 stores:
   yaml:
     indent: 2

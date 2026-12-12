@@ -30,6 +30,8 @@ kind: Kustomization
 metadata:
   name: &app rook-ceph-cluster
   namespace: &namespace rook-ceph
+  labels:
+    flux.perryhuynh.com/custom-timeout: "true"
 spec:
   commonMetadata:
     labels:

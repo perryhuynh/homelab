@@ -23,7 +23,7 @@ function wait_for_nodes() {
     done
 }
 
-# Namespaces to be applied before the SOPS secrets are installed
+# Create namespaces before applying bootstrap secrets.
 function apply_namespaces() {
     log debug "Applying namespaces"
 
@@ -112,7 +112,7 @@ function sync_helm_releases() {
 
 function main() {
     check_env KUBECONFIG TALOSCONFIG
-    check_cli helmfile kubectl kustomize sops topf yq
+    check_cli helmfile kubectl kustomize topf yq
 
     # Apply resources and Helm releases
     wait_for_nodes
