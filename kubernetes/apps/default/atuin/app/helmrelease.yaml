@@ -27,22 +27,6 @@ spec:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-        defaultContainerOptionsStrategy: merge
-        defaultContainerOptions:
-          envFrom:
-            - secretRef:
-                name: atuin-secret
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - "ALL"
-            readOnlyRootFilesystem: true
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7.0@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
         containers:
           app:
             args:
@@ -57,6 +41,9 @@ spec:
               ATUIN_METRICS__ENABLE: "true"
               ATUIN_METRICS__HOST: *host
               ATUIN_METRICS__PORT: &metricsPort 8080
+            envFrom:
+              - secretRef:
+                  name: atuin-secret
             probes:
               liveness:
                 enabled: true
@@ -84,6 +71,12 @@ spec:
                 memory: 128Mi
               requests:
                 cpu: 10m
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - "ALL"
+              readOnlyRootFilesystem: true
     defaultPodOptions:
       affinity:
         podAntiAffinity:
