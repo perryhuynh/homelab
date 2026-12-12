@@ -6,7 +6,8 @@ metadata:
 spec:
   configuration:
     data:
-      compression: zstd
+      # zstd base backups fail on R2: multipart parts have uneven sizes (InvalidPart)
+      compression: bzip2
     destinationPath: s3://cloudnative-pg/
     endpointURL: https://${bucket_host}
     s3Credentials:
