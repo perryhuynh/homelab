@@ -23,14 +23,6 @@ spec:
       paperless:
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          init-db:
-            image:
-              repository: ghcr.io/home-operations/postgres-init
-              tag: 18.7.0@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
-            envFrom: &envFrom
-              - secretRef:
-                  name: paperless-secret
         containers:
           app:
             image:
@@ -57,7 +49,9 @@ spec:
               PAPERLESS_TIKA_ENABLED: "true"
               PAPERLESS_TIKA_ENDPOINT: http://paperless-tika.default.svc.cluster.local:9998
               PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-gotenberg.default.svc.cluster.local
-            envFrom: *envFrom
+            envFrom:
+              - secretRef:
+                  name: paperless-secret
             probes:
               liveness:
                 enabled: true
