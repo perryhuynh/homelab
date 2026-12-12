@@ -5,6 +5,8 @@ kind: Kustomization
 metadata:
   name: &app intel-gpu-resource-driver
   namespace: &namespace kube-system
+  labels:
+    flux.perryhuynh.com/custom-timeout: "true"
 spec:
   commonMetadata:
     labels:
