@@ -76,27 +76,3 @@ spec:
     frontend:
       allowedHosts:
         - kguardian.perryhuynh.com
-  postRenderers:
-    - kustomize:
-        patches:
-          # create the kguardian database and role on the shared cluster
-          - target:
-              kind: Deployment
-              name: kguardian-broker
-            patch: |
-              - op: add
-                path: /spec/template/spec/initContainers/-
-                value:
-                  name: init-db
-                  image: ghcr.io/home-operations/postgres-init:18.7.0@sha256:6d4cfa4b8d343eb6fa0de8dd9ec416a2007f346bb631fc8e246e1f39eee6c4aa
-                  envFrom:
-                    - secretRef:
-                        name: kguardian-secret
-                  securityContext:
-                    allowPrivilegeEscalation: false
-                    capabilities:
-                      drop:
-                        - ALL
-                    readOnlyRootFilesystem: true
-                    runAsNonRoot: true
-                    runAsUser: 65534
