@@ -20,5 +20,7 @@ spec:
     poolMode: transaction
     parameters:
       max_client_conn: "1000"
-      default_pool_size: "100"
+      # Per pooler pod and per database/user pair; the busiest app peaked at
+      # 13 server connections across all 3 pods over 10 days
+      default_pool_size: "10"
       ignore_startup_parameters: search_path
