@@ -9,6 +9,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: onepassword-connect
+      namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/app
   prune: true
@@ -29,6 +32,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: cloudnative-pg
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/plugin-barman-cloud
   prune: true
@@ -52,23 +57,26 @@ spec:
   components:
     - ../../../../components/gatus/infrastructure
   dependsOn:
-    - name: cloudnative-pg
+    - name: plugin-barman-cloud
     - name: openebs
       namespace: openebs-system
   healthChecks:
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      name: cloudnative-pg
-      namespace: *namespace
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       name: postgres
       namespace: *namespace
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: postgres-pgbouncer-rw
+      namespace: *namespace
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      failed: status.instances != status.readyInstances
-      current: status.instances == status.readyInstances
+      current: >-
+        has(status.conditions) && status.conditions.exists(c,
+          c.type == 'Ready' && c.status == 'True' &&
+          has(c.observedGeneration) && c.observedGeneration == metadata.generation)
+        && has(status.readyInstances) && status.readyInstances == spec.instances
   interval: 1h
   path: ./kubernetes/apps/database/cloudnative-pg/cluster
   postBuild:
