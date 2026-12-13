@@ -33,6 +33,26 @@ spec:
     - name: grafana-operator
     - name: rook-ceph-cluster
       namespace: rook-ceph
+  # grafana-mcp depends on this and mounts the token Secret that the
+  # GrafanaServiceAccount writes, so wait for Grafana and that account
+  healthChecks:
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: Grafana
+      name: grafana
+      namespace: *namespace
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaServiceAccount
+      name: grafana-mcp
+      namespace: *namespace
+  healthCheckExprs:
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: Grafana
+      failed: has(status.conditions) && status.conditions.exists(e, e.type == 'GrafanaReady' && e.status == 'False')
+      current: has(status.conditions) && status.conditions.exists(e, e.type == 'GrafanaReady' && e.status == 'True')
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaServiceAccount
+      failed: has(status.conditions) && status.conditions.exists(e, e.type == 'ServiceAccountSynchronized' && e.status == 'False')
+      current: has(status.conditions) && status.conditions.exists(e, e.type == 'ServiceAccountSynchronized' && e.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/observability/grafana-operator/instance
   prune: true
