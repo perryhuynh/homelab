@@ -53,6 +53,16 @@ spec:
           host: konflate.flux-system.svc.cluster.local
           port: 8080
           protocol: StreamableHTTP
+      - name: trek
+        static:
+          host: trek.default.svc.cluster.local
+          port: 3000
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: trek-mcp-auth
       - name: home-assistant
         static:
           host: home-assistant-mcp.default.svc.cluster.local

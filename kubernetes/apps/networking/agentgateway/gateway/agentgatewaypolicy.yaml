@@ -68,7 +68,29 @@ spec:
         # access tokens re-read current groups, so checking jwt.groups here revokes a
         # removed admin within one access-token lifetime. Tokens without groups are denied.
         # mcp.tool is only set for tool operations, so prompts and resources stay visible.
+        # TREK's static token has full access to its owner's account, and its write
+        # tools use many verbs (add, set, move, ...), so only its read tools pass.
         action: Allow
         policy:
           matchExpressions:
-            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)"))'
+            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)")) && !(has(mcp.tool) && mcp.tool.target == "trek" && !mcp.tool.name.matches("^(get|list|search)_"))'
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+# TREK runs with FORCE_HTTPS, which redirects in-cluster HTTP requests unless
+# they say that TLS already ended at a proxy
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-trek
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: mcp
+      sectionName: trek
+  backend:
+    transformation:
+      request:
+        set:
+          - name: x-forwarded-proto
+            value: '"https"'
