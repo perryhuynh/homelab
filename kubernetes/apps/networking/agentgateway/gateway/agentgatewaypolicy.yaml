@@ -60,7 +60,7 @@ spec:
           scopesSupported: ["openid", "profile", "groups", "offline_access"]
           bearerMethodsSupported: ["header"]
       authorization:
-        # Allow only admins, and never write-named tools (a backstop for the backends'
+        # Allow only admins, and no write-named tools except on trek (a backstop for the backends'
         # own read-only settings; denied tools are also filtered out of tools/list.
         # Dispatcher tools like unifi_execute and grafana_api_request are not covered
         # and still rely on backend permissions).
@@ -68,12 +68,12 @@ spec:
         # access tokens re-read current groups, so checking jwt.groups here revokes a
         # removed admin within one access-token lifetime. Tokens without groups are denied.
         # mcp.tool is only set for tool operations, so prompts and resources stay visible.
-        # TREK's static token has full access to its owner's account, and its write
-        # tools use many verbs (add, set, move, ...), so only its read tools pass.
+        # trek is editable, but its delete tools stay blocked. Its static token has
+        # full access to its owner's account, so this rule is the only limit.
         action: Allow
         policy:
           matchExpressions:
-            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)")) && !(has(mcp.tool) && mcp.tool.target == "trek" && !mcp.tool.name.matches("^(get|list|search)_"))'
+            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.target != "trek" && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)")) && !(has(mcp.tool) && mcp.tool.target == "trek" && mcp.tool.name.matches("(^|_)delete(_|$)"))'
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 # TREK runs with FORCE_HTTPS, which redirects in-cluster HTTP requests unless
