@@ -12,7 +12,7 @@ spec:
       interval: 15m
       url: oci://ghcr.io/coredns/charts/coredns
       ref:
-        tag: 1.50.9
+        tag: 1.50.10
       verify:
         provider: cosign
         matchOIDCIdentity:
