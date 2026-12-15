@@ -68,12 +68,12 @@ spec:
         # access tokens re-read current groups, so checking jwt.groups here revokes a
         # removed admin within one access-token lifetime. Tokens without groups are denied.
         # mcp.tool is only set for tool operations, so prompts and resources stay visible.
-        # trek is editable, but its delete tools stay blocked. Its static token has
+        # trek is editable, but tools that destroy data or break shared links are blocked. Its static token has
         # full access to its owner's account, so this rule is the only limit.
         action: Allow
         policy:
           matchExpressions:
-            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.target != "trek" && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)")) && !(has(mcp.tool) && mcp.tool.target == "trek" && mcp.tool.name.matches("(^|_)delete(_|$)"))'
+            - 'has(jwt.groups) && "admins" in jwt.groups && !(has(mcp.tool) && mcp.tool.target != "trek" && mcp.tool.name.matches("(^|_)(create|update|delete|remove|apply|patch|scale|restart|suspend|resume|reconcile|exec|install|uninstall)(_|$)")) && !(has(mcp.tool) && mcp.tool.target == "trek" && mcp.tool.name.matches("(^|_)(delete|clear|dissolve|leave|discard|merge|rotate|disable)(_|$)"))'
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
 # TREK runs with FORCE_HTTPS, which redirects in-cluster HTTP requests unless
