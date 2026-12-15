@@ -176,6 +176,14 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: trek
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
             app.kubernetes.io/controller: home-assistant-mcp
       toPorts:
         - ports:

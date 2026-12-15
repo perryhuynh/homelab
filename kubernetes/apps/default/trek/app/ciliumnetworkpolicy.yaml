@@ -24,6 +24,15 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+    # MCP calls from the agentgateway proxy.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            gateway.networking.k8s.io/gateway-name: mcp
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
