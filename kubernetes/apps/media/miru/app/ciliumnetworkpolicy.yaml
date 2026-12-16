@@ -57,6 +57,14 @@ spec:
         - ports:
             - port: "32400"
               protocol: TCP
+    # Seerr integration.
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: seerr
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
     # OIDC against auth.perryhuynh.com, which resolves to Cloudflare, plex.tv
     # and image CDNs. Private ranges are excluded so miru cannot reach the
     # LAN or other cluster pods.

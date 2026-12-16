@@ -49,6 +49,9 @@ spec:
     # Tautulli API at /api/v2, read by Seerr for watch data.
     tautulliCompat:
       enabled: true
+    integrations:
+      seerr:
+        enabled: true
     telemetry:
       enabled: false
     persistence:
