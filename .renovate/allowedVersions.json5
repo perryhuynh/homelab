@@ -6,5 +6,11 @@
       matchPackageNames: ["/postgresql/", "/postgres-init/"],
       allowedVersions: "<=18",
     },
+    {
+      description: "grafana-operator 5.26.0 restarts Grafana in a loop",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/grafana/helm-charts/grafana-operator"],
+      allowedVersions: "!/^5\\.26\\.0$/",
+    },
   ],
 }
