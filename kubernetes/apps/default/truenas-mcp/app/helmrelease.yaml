@@ -1,0 +1,116 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app truenas-mcp
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: "^https://token.actions.githubusercontent.com$"
+            subject: "^https://github.com/bjw-s-labs/helm-charts.*$"
+  values:
+    controllers:
+      truenas-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: cr.agentgateway.dev/agentgateway
+              tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+            args: ["-f", "/config/gateway.yaml"]
+            envFrom:
+              - secretRef:
+                  name: *app
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                # Each client session runs its own Node.js process (about 55Mi).
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    configMaps:
+      app:
+        data:
+          gateway.yaml: |
+            config:
+              mcp:
+                # Stop the Node.js process of an idle session.
+                sessionTtl: 5m
+            mcp:
+              port: 8000
+              targets:
+                - name: truenas
+                  stdio:
+                    cmd: /truenas/usr/local/bin/node
+                    args:
+                      - /truenas/opt/truenas-mcp/node_modules/@truenas/mcp/dist/cli.js
+                      - --config
+                      - /config/config.json
+          config.json: |
+            {
+              "readOnly": true,
+              "systems": [
+                {
+                  "name": "nas",
+                  "host": "nas.home.arpa",
+                  "username": "mcp",
+                  "apiKeyEnv": "TRUENAS_API_KEY",
+                  "tlsFingerprint": "62:56:DA:37:BB:77:40:4D:C7:DE:D2:FE:6B:03:AB:A4:6D:F5:23:65:34:6C:CE:0F:65:8B:7C:16:BB:DE:98:D6"
+                }
+              ]
+            }
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: 8000
+    persistence:
+      # The official stdio server image, which includes Node.js.
+      truenas:
+        type: image
+        image:
+          repository: ghcr.io/truenas/mcp
+          tag: 0.2.1@sha256:d3cb878cf3b688d7df47118caa6ac2e12e56023e3145187f08d94c1a5f1835f3
+        globalMounts:
+          - path: /truenas
+            readOnly: true
+      config:
+        type: configMap
+        identifier: app
+        globalMounts:
+          - path: /config
+            readOnly: true
