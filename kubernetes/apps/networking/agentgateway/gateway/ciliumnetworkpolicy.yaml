@@ -191,6 +191,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/controller: truenas-mcp
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: flux-system
             app.kubernetes.io/name: flux-operator-mcp
       toPorts:

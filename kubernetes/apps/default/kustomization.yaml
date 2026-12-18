@@ -21,3 +21,4 @@ resources:
   - ./teslamate/ks.yaml
   - ./thelounge/ks.yaml
   - ./trek/ks.yaml
+  - ./truenas-mcp/ks.yaml

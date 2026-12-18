@@ -1,0 +1,113 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app truenas-mcp
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      ref:
+        tag: 5.4.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      verify:
+        provider: cosign
+        matchOIDCIdentity:
+          - issuer: "^https://token.actions.githubusercontent.com$"
+            subject: "^https://github.com/bjw-s-labs/helm-charts.*$"
+  values:
+    controllers:
+      truenas-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          stage-server:
+            image:
+              repository: ghcr.io/truenas/mcp
+              tag: 0.2.1@sha256:d3cb878cf3b688d7df47118caa6ac2e12e56023e3145187f08d94c1a5f1835f3
+            command: ["cp", "-R", "/opt/truenas-mcp/node_modules", "/server/"]
+            securityContext: &containerSecurityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+        containers:
+          app:
+            image:
+              repository: docker.io/supercorp/supergateway
+              tag: 4.5.0@sha256:ad72be5e9fa6e12ca2b332cd63f4334a78374b95b7efc7229ff243d33b0b707f
+            command: ["sh", "-c"]
+            args:
+              - >-
+                exec supergateway
+                --stdio "node /server/node_modules/@truenas/mcp/dist/cli.js --config /config/config.json"
+                --outputTransport streamableHttp --host 0.0.0.0 --port 8000 --logLevel none
+                </dev/null
+            envFrom:
+              - secretRef:
+                  name: *app
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 256Mi
+            securityContext: *containerSecurityContext
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    configMaps:
+      app:
+        data:
+          config.json: |
+            {
+              "readOnly": true,
+              "systems": [
+                {
+                  "name": "nas",
+                  "host": "nas.home.arpa",
+                  "username": "mcp",
+                  "apiKeyEnv": "TRUENAS_API_KEY",
+                  "tlsFingerprint": "62:56:DA:37:BB:77:40:4D:C7:DE:D2:FE:6B:03:AB:A4:6D:F5:23:65:34:6C:CE:0F:65:8B:7C:16:BB:DE:98:D6"
+                }
+              ]
+            }
+    service:
+      app:
+        controller: *app
+        ports:
+          http:
+            port: 8000
+    persistence:
+      server:
+        type: emptyDir
+        advancedMounts:
+          truenas-mcp:
+            stage-server:
+              - path: /server
+            app:
+              - path: /server
+                readOnly: true
+      config:
+        type: configMap
+        identifier: app
+        globalMounts:
+          - path: /config
+            readOnly: true

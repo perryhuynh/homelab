@@ -71,3 +71,9 @@ spec:
           # ha_write_file, ...), which the gateway's write-name filter does not catch
           path: /mcp/readonly
           protocol: StreamableHTTP
+      - name: truenas
+        static:
+          host: truenas-mcp.default.svc.cluster.local
+          port: 8000
+          path: /mcp
+          protocol: StreamableHTTP
