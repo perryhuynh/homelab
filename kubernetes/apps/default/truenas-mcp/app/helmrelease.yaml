@@ -25,7 +25,7 @@ spec:
           reloader.stakater.com/auto: "true"
         initContainers:
           install-tools:
-            image: &miseImage
+            image:
               repository: ghcr.io/jdx/mise
               tag: 2026.12.10-debian@sha256:322d390f9284732c4388983676219458ba15a19b608d80b66d4a0d5af026b0a4
             command: ["sh", "-ec"]
@@ -35,7 +35,11 @@ spec:
                 mkdir -p /mise/bin
                 ln -sf "$(mise which agentgateway)" /mise/bin/agentgateway
                 ln -sf "$(mise which node)" /mise/bin/node
-                ln -sf "$(mise which truenas-mcp)" /mise/bin/truenas-mcp
+                # Resolve the JavaScript entry point for the shell-free runtime.
+                package_dir="$(dirname "$(mise which truenas-mcp)")/../@truenas/mcp"
+                entrypoint=$(/mise/bin/node -p 'require(process.argv[1]).bin["truenas-mcp"]' "$package_dir/package.json")
+                test -f "$package_dir/$entrypoint"
+                ln -sf "$package_dir/$entrypoint" /mise/bin/truenas-mcp
             env:
               HOME: /tmp
               MISE_CACHE_DIR: /tmp/mise-cache
@@ -49,11 +53,11 @@ spec:
                 drop: [ALL]
         containers:
           app:
-            image: *miseImage
+            image:
+              repository: gcr.io/distroless/cc-debian13
+              tag: nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
             command: ["/mise/bin/agentgateway"]
             args: ["-f", "/config/gateway.yaml"]
-            env:
-              PATH: /mise/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
             envFrom:
               - secretRef:
                   name: *app
@@ -94,8 +98,8 @@ spec:
               targets:
                 - name: truenas
                   stdio:
-                    cmd: /mise/bin/truenas-mcp
-                    args: ["--config", "/config/config.json"]
+                    cmd: /mise/bin/node
+                    args: ["/mise/bin/truenas-mcp", "--config", "/config/config.json"]
           config.json: |
             {
               "readOnly": true,
