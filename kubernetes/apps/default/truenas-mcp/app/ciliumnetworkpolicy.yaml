@@ -32,21 +32,6 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    # The init container downloads pinned tools from GitHub, Node.js, and npm.
-    - toFQDNs:
-        - matchName: api.github.com
-        - matchName: github.com
-        - matchName: release-assets.githubusercontent.com
-        - matchName: nodejs.org
-        - matchName: registry.npmjs.org
-        - matchName: mise-versions.jdx.dev
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
     - toCIDR:
         - 192.168.10.10/32
       toPorts:

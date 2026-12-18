@@ -23,40 +23,11 @@ spec:
       truenas-mcp:
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          install-tools:
-            image:
-              repository: ghcr.io/jdx/mise
-              tag: 2026.12.10-debian@sha256:322d390f9284732c4388983676219458ba15a19b608d80b66d4a0d5af026b0a4
-            command: ["sh", "-ec"]
-            args:
-              - |
-                mise install
-                mkdir -p /mise/bin
-                ln -sf "$(mise which agentgateway)" /mise/bin/agentgateway
-                ln -sf "$(mise which node)" /mise/bin/node
-                # Resolve the JavaScript entry point for the shell-free runtime.
-                package_dir="$(dirname "$(mise which truenas-mcp)")/../@truenas/mcp"
-                entrypoint=$(/mise/bin/node -p 'require(process.argv[1]).bin["truenas-mcp"]' "$package_dir/package.json")
-                test -f "$package_dir/$entrypoint"
-                ln -sf "$package_dir/$entrypoint" /mise/bin/truenas-mcp
-            env:
-              HOME: /tmp
-              MISE_CACHE_DIR: /tmp/mise-cache
-              MISE_STATE_DIR: /tmp/mise-state
-              MISE_GLOBAL_CONFIG_FILE: /config/mise.toml
-              MISE_TRUSTED_CONFIG_PATHS: /config
-            securityContext: &containerSecurityContext
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop: [ALL]
         containers:
           app:
             image:
-              repository: gcr.io/distroless/cc-debian13
-              tag: nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
-            command: ["/mise/bin/agentgateway"]
+              repository: cr.agentgateway.dev/agentgateway
+              tag: v1.8.1
             args: ["-f", "/config/gateway.yaml"]
             envFrom:
               - secretRef:
@@ -74,14 +45,15 @@ spec:
               requests:
                 cpu: 10m
               limits:
-                memory: 256Mi
-            securityContext: *containerSecurityContext
+                # Each client session runs its own Node.js process (about 55Mi).
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
     defaultPodOptions:
       automountServiceAccountToken: false
-      dnsConfig:
-        options:
-          - name: ndots
-            value: "1"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -92,29 +64,21 @@ spec:
     configMaps:
       app:
         data:
-          mise.toml: |
-            [tools]
-            # renovate: datasource=node-version depName=node
-            node="24.24.0"
-
-            [tools."npm:@truenas/mcp"]
-            # renovate: datasource=npm depName=@truenas/mcp
-            version="0.2.1"
-            # The npm signatures and provenance were verified for this package.
-            allow_low_downloads = true
-
-            [tools."github:agentgateway/agentgateway"]
-            # renovate: datasource=github-releases depName=agentgateway/agentgateway
-            version="1.8.1"
-            asset_pattern = "agentgateway-linux-amd64"
           gateway.yaml: |
+            config:
+              mcp:
+                # Stop the Node.js process of an idle session.
+                sessionTtl: 5m
             mcp:
               port: 8000
               targets:
                 - name: truenas
                   stdio:
-                    cmd: /mise/bin/node
-                    args: ["/mise/bin/truenas-mcp", "--config", "/config/config.json"]
+                    cmd: /truenas/usr/local/bin/node
+                    args:
+                      - /truenas/opt/truenas-mcp/node_modules/@truenas/mcp/dist/cli.js
+                      - --config
+                      - /config/config.json
           config.json: |
             {
               "readOnly": true,
@@ -135,21 +99,15 @@ spec:
           http:
             port: 8000
     persistence:
-      tools:
-        type: emptyDir
-        advancedMounts:
-          truenas-mcp:
-            install-tools:
-              - path: /mise
-            app:
-              - path: /mise
-                readOnly: true
-      tmp:
-        type: emptyDir
-        advancedMounts:
-          truenas-mcp:
-            install-tools:
-              - path: /tmp
+      # The official stdio server image, which includes Node.js.
+      truenas:
+        type: image
+        image:
+          repository: ghcr.io/truenas/mcp
+          tag: 0.2.1
+        globalMounts:
+          - path: /truenas
+            readOnly: true
       config:
         type: configMap
         identifier: app
