@@ -96,10 +96,9 @@ spec:
               "systems": [
                 {
                   "name": "nas",
-                  "host": "nas.home.arpa",
+                  "host": "nas.perry.cafe",
                   "username": "mcp",
-                  "apiKeyEnv": "TRUENAS_API_KEY",
-                  "tlsFingerprint": "62:56:DA:37:BB:77:40:4D:C7:DE:D2:FE:6B:03:AB:A4:6D:F5:23:65:34:6C:CE:0F:65:8B:7C:16:BB:DE:98:D6"
+                  "apiKeyEnv": "TRUENAS_API_KEY"
                 }
               ]
             }
