@@ -32,15 +32,26 @@ spec:
             envFrom:
               - secretRef:
                   name: *app
+            # Match the probes of the mcp gateway proxy in networking.
             probes:
-              liveness:
-                enabled: true
               readiness:
                 enabled: true
+                custom: true
+                spec:
+                  httpGet: &readyEndpoint
+                    path: /healthz/ready
+                    port: 15021
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
               startup:
                 enabled: true
+                custom: true
                 spec:
-                  failureThreshold: 30
+                  httpGet: *readyEndpoint
+                  periodSeconds: 1
+                  timeoutSeconds: 2
+                  failureThreshold: 60
             resources:
               requests:
                 cpu: 10m

@@ -9,11 +9,12 @@ spec:
     matchLabels:
       app.kubernetes.io/controller: truenas-mcp
   ingress:
+    # Kubelet probes.
     - fromEntities:
         - host
       toPorts:
         - ports:
-            - port: "8000"
+            - port: "15021"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
