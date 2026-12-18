@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: cr.agentgateway.dev/agentgateway
-              tag: v1.8.1
+              tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
             args: ["-f", "/config/gateway.yaml"]
             envFrom:
               - secretRef:
@@ -104,7 +104,7 @@ spec:
         type: image
         image:
           repository: ghcr.io/truenas/mcp
-          tag: 0.2.1
+          tag: 0.2.1@sha256:d3cb878cf3b688d7df47118caa6ac2e12e56023e3145187f08d94c1a5f1835f3
         globalMounts:
           - path: /truenas
             readOnly: true
