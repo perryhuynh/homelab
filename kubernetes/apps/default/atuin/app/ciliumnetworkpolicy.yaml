@@ -42,10 +42,13 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # Database. Atuin needs nothing else: clients sync encrypted history
-    # through it.
+    # Keep access to the shared database for rollback before Atuin resumes writes.
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            cnpg.io/poolerName: postgres-pgbouncer-rw
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
             cnpg.io/cluster: atuin-postgres
       toPorts:
         - ports:

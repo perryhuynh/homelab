@@ -25,10 +25,45 @@ spec:
   wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The role and database must live with the postgres Cluster in the database namespace
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app atuin-database
+  namespace: default
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: cloudnative-pg-cluster
+      namespace: database
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: >-
+        has(status.applied) && status.applied &&
+        has(status.observedGeneration) && status.observedGeneration == metadata.generation
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: DatabaseRole
+      current: >-
+        has(status.applied) && status.applied &&
+        has(status.observedGeneration) && status.observedGeneration == metadata.generation
+  interval: 1h
+  path: ./kubernetes/apps/default/atuin/database
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: database
+  wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app atuin-postgres
   namespace: &namespace default
 spec:
   commonMetadata:
@@ -38,7 +73,9 @@ spec:
     - ../../../../components/cnpg
     # Remove after the first base backup finishes
     - ../../../../components/cnpg/initdb
+  deletionPolicy: Orphan
   dependsOn:
+    - name: atuin-database
     - name: cnpg-backup
     - name: plugin-barman-cloud
       namespace: database
@@ -58,7 +95,7 @@ spec:
           has(c.observedGeneration) && c.observedGeneration == metadata.generation)
         && has(status.readyInstances) && status.readyInstances == spec.instances
   interval: 1h
-  path: ./kubernetes/apps/default/atuin/database
+  path: ./kubernetes/apps/default/atuin/postgres
   postBuild:
     substitute:
       APP: atuin
@@ -72,5 +109,6 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
+  # Resume only after both Atuin pods have terminated. The import runs once.
+  suspend: true
   targetNamespace: *namespace
-  wait: true

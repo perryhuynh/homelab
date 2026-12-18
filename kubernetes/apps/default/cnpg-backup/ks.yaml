@@ -11,6 +11,8 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  # Keep backup access if the Atuin migration is reverted.
+  deletionPolicy: Orphan
   dependsOn:
     - name: onepassword-connect
       namespace: external-secrets

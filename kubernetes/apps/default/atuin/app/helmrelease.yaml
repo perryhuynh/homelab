@@ -21,7 +21,8 @@ spec:
   values:
     controllers:
       atuin:
-        replicas: 2
+        # Keep Atuin offline until the import and first backup are verified.
+        replicas: 0
         podDisruptionBudget:
           minAvailable: 1
         strategy: RollingUpdate
@@ -41,11 +42,9 @@ spec:
               ATUIN_METRICS__ENABLE: "true"
               ATUIN_METRICS__HOST: *host
               ATUIN_METRICS__PORT: &metricsPort 8080
-              ATUIN_DB_URI:
-                valueFrom:
-                  secretKeyRef:
-                    name: atuin-postgres-app
-                    key: uri
+            envFrom:
+              - secretRef:
+                  name: atuin-secret
             probes:
               liveness:
                 enabled: true

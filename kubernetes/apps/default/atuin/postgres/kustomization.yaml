@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      - op: add
+        path: /metadata/annotations/kustomize.toolkit.fluxcd.io~1prune
+        value: disabled
+  # One-time import of the atuin database from the shared postgres cluster.
+  # Remove this patch and externalsecret.yaml once the first base backup finishes.
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      - op: add
+        path: /spec/bootstrap/initdb/import
+        value:
+          type: microservice
+          databases:
+            - atuin
+          source:
+            externalCluster: shared-postgres
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: shared-postgres
+            connectionParameters:
+              host: postgres-rw.database.svc.cluster.local
+              user: atuin
+              dbname: atuin
+            password:
+              name: atuin-postgres-import
+              key: password
