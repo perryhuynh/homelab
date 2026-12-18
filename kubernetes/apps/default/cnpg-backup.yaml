@@ -1,7 +1,6 @@
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-# R2 credentials and host for every cnpg component cluster in this namespace.
-# Kept in its own Kustomization because the clusters substitute bucket_host from it.
+# Create the namespace's backup Secret before Flux substitutes bucket_host.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -17,7 +16,7 @@ spec:
     - name: onepassword-connect
       namespace: external-secrets
   interval: 1h
-  path: ./kubernetes/apps/default/cnpg-backup/app
+  path: ./kubernetes/components/cnpg/backup
   prune: true
   sourceRef:
     kind: GitRepository

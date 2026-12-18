@@ -2,8 +2,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/component.json
 # A dedicated PostgreSQL cluster for one app, in the app's namespace.
 # Variables: APP, CNPG_MAJOR (backup path), CNPG_CAPACITY (optional, default 5Gi).
-# The Kustomization must read the cloudnative-pg-backup Secret (bucket_host) with
-# postBuild.substituteFrom, and depend on the cnpg-backup Kustomization of its namespace.
+# Apply the backup base in this namespace from an earlier Flux Kustomization.
+# Depend on that Kustomization and use postBuild.substituteFrom to read bucket_host
+# from its cloudnative-pg-backup Secret.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 resources:
