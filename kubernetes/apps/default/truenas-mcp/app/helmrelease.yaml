@@ -44,8 +44,8 @@ spec:
               HOME: /tmp
               MISE_CACHE_DIR: /tmp/mise-cache
               MISE_STATE_DIR: /tmp/mise-state
-              MISE_GLOBAL_CONFIG_FILE: /mise-config/mise.toml
-              MISE_TRUSTED_CONFIG_PATHS: /mise-config
+              MISE_GLOBAL_CONFIG_FILE: /config/mise.toml
+              MISE_TRUSTED_CONFIG_PATHS: /config
             securityContext: &containerSecurityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -92,6 +92,21 @@ spec:
     configMaps:
       app:
         data:
+          mise.toml: |
+            [tools]
+            # renovate: datasource=node-version depName=node
+            node="24.24.0"
+
+            [tools."npm:@truenas/mcp"]
+            # renovate: datasource=npm depName=@truenas/mcp
+            version="0.2.1"
+            # The npm signatures and provenance were verified for this package.
+            allow_low_downloads = true
+
+            [tools."github:agentgateway/agentgateway"]
+            # renovate: datasource=github-releases depName=agentgateway/agentgateway
+            version="1.8.1"
+            asset_pattern = "agentgateway-linux-amd64"
           gateway.yaml: |
             mcp:
               port: 8000
@@ -135,14 +150,6 @@ spec:
           truenas-mcp:
             install-tools:
               - path: /tmp
-      mise-config:
-        type: configMap
-        name: truenas-mcp-mise
-        advancedMounts:
-          truenas-mcp:
-            install-tools:
-              - path: /mise-config
-                readOnly: true
       config:
         type: configMap
         identifier: app
