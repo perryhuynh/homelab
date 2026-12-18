@@ -25,36 +25,52 @@ spec:
   wait: true
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-# The role and database must live with the postgres Cluster in the database namespace
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app atuin-database
-  namespace: default
+  namespace: &namespace default
 spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/cnpg
+    # Remove after the first base backup finishes
+    - ../../../../components/cnpg/initdb
   dependsOn:
-    - name: cloudnative-pg-cluster
+    - name: cnpg-backup
+    - name: plugin-barman-cloud
       namespace: database
+    - name: openebs
+      namespace: openebs-system
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: atuin-postgres
+      namespace: *namespace
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
-      kind: Database
+      kind: Cluster
       current: >-
-        has(status.applied) && status.applied &&
-        has(status.observedGeneration) && status.observedGeneration == metadata.generation
-    - apiVersion: postgresql.cnpg.io/v1
-      kind: DatabaseRole
-      current: >-
-        has(status.applied) && status.applied &&
-        has(status.observedGeneration) && status.observedGeneration == metadata.generation
+        has(status.conditions) && status.conditions.exists(c,
+          c.type == 'Ready' && c.status == 'True' &&
+          has(c.observedGeneration) && c.observedGeneration == metadata.generation)
+        && has(status.readyInstances) && status.readyInstances == spec.instances
   interval: 1h
   path: ./kubernetes/apps/default/atuin/database
+  postBuild:
+    substitute:
+      APP: atuin
+      CNPG_MAJOR: "18"
+    substituteFrom:
+      - kind: Secret
+        name: cloudnative-pg-backup
+        optional: false
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: database
+  targetNamespace: *namespace
   wait: true

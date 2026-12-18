@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/barmancloud.cnpg.io/objectstore_v1.json
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: ${APP}-postgres
+spec:
+  configuration:
+    data:
+      # zstd base backups fail on R2: multipart parts have uneven sizes (InvalidPart)
+      compression: bzip2
+    destinationPath: s3://cloudnative-pg/${APP}/
+    endpointURL: https://${bucket_host}
+    s3Credentials:
+      accessKeyId:
+        name: cloudnative-pg-backup
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: cloudnative-pg-backup
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: zstd
+      maxParallel: 4
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+      limits:
+        memory: 256Mi
+  retentionPolicy: 30d
