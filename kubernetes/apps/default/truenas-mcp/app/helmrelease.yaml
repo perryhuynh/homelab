@@ -24,11 +24,24 @@ spec:
         annotations:
           reloader.stakater.com/auto: "true"
         initContainers:
-          stage-server:
-            image:
-              repository: ghcr.io/truenas/mcp
-              tag: 0.2.1@sha256:d3cb878cf3b688d7df47118caa6ac2e12e56023e3145187f08d94c1a5f1835f3
-            command: ["cp", "-R", "/opt/truenas-mcp/node_modules", "/server/"]
+          install-tools:
+            image: &miseImage
+              repository: ghcr.io/jdx/mise
+              tag: 2026.12.10-debian@sha256:322d390f9284732c4388983676219458ba15a19b608d80b66d4a0d5af026b0a4
+            command: ["sh", "-ec"]
+            args:
+              - |
+                mise install
+                mkdir -p /mise/bin
+                ln -sf "$(mise which agentgateway)" /mise/bin/agentgateway
+                ln -sf "$(mise which node)" /mise/bin/node
+                ln -sf "$(mise which truenas-mcp)" /mise/bin/truenas-mcp
+            env:
+              HOME: /tmp
+              MISE_CACHE_DIR: /tmp/mise-cache
+              MISE_STATE_DIR: /tmp/mise-state
+              MISE_GLOBAL_CONFIG_FILE: /mise-config/mise.toml
+              MISE_TRUSTED_CONFIG_PATHS: /mise-config
             securityContext: &containerSecurityContext
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -36,16 +49,11 @@ spec:
                 drop: [ALL]
         containers:
           app:
-            image:
-              repository: docker.io/supercorp/supergateway
-              tag: 4.5.0@sha256:ad72be5e9fa6e12ca2b332cd63f4334a78374b95b7efc7229ff243d33b0b707f
-            command: ["sh", "-c"]
-            args:
-              - >-
-                exec supergateway
-                --stdio "node /server/node_modules/@truenas/mcp/dist/cli.js --config /config/config.json"
-                --outputTransport streamableHttp --host 0.0.0.0 --port 8000 --logLevel none
-                </dev/null
+            image: *miseImage
+            command: ["/mise/bin/agentgateway"]
+            args: ["-f", "/config/gateway.yaml"]
+            env:
+              PATH: /mise/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
             envFrom:
               - secretRef:
                   name: *app
@@ -66,6 +74,10 @@ spec:
             securityContext: *containerSecurityContext
     defaultPodOptions:
       automountServiceAccountToken: false
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -76,6 +88,14 @@ spec:
     configMaps:
       app:
         data:
+          gateway.yaml: |
+            mcp:
+              port: 8000
+              targets:
+                - name: truenas
+                  stdio:
+                    cmd: /mise/bin/truenas-mcp
+                    args: ["--config", "/config/config.json"]
           config.json: |
             {
               "readOnly": true,
@@ -96,14 +116,28 @@ spec:
           http:
             port: 8000
     persistence:
-      server:
+      tools:
         type: emptyDir
         advancedMounts:
           truenas-mcp:
-            stage-server:
-              - path: /server
+            install-tools:
+              - path: /mise
             app:
-              - path: /server
+              - path: /mise
+                readOnly: true
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          truenas-mcp:
+            install-tools:
+              - path: /tmp
+      mise-config:
+        type: configMap
+        name: truenas-mcp-mise
+        advancedMounts:
+          truenas-mcp:
+            install-tools:
+              - path: /mise-config
                 readOnly: true
       config:
         type: configMap

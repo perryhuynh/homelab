@@ -1,0 +1,5 @@
+[tools]
+node = "24.24.0"
+# Allow this package through the minimum-age check. Its npm signatures and provenance were verified.
+"npm:@truenas/mcp" = { version = "0.2.1", allow_low_downloads = true }
+"github:agentgateway/agentgateway" = { version = "1.8.1", asset_pattern = "agentgateway-linux-amd64" }

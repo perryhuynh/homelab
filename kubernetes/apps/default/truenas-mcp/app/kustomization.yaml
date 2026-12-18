@@ -6,3 +6,9 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+configMapGenerator:
+  - name: truenas-mcp-mise
+    files:
+      - mise.toml
+configurations:
+  - ./kustomizeconfig.yaml
