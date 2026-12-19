@@ -5,8 +5,10 @@ kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
+  - ./generated-externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
+  - ./password.yaml
   - ./referencegrant.yaml
 configMapGenerator:
   - name: authelia-config

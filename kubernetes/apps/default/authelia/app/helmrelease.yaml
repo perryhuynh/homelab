@@ -48,6 +48,8 @@ spec:
             envFrom:
               - secretRef:
                   name: authelia-secret
+              - secretRef:
+                  name: authelia-generated-secret
             probes:
               liveness:
                 enabled: true
