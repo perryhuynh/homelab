@@ -35,7 +35,7 @@ spec:
             command:
               - "/app/glauth"
               - "-c"
-              - "/config"
+              - "/config/config.toml"
             probes:
               liveness:
                 enabled: true
@@ -88,16 +88,9 @@ spec:
         type: secret
         name: glauth-secret
         globalMounts:
-          - path: /config/groups.toml
-            subPath: groups.toml
+          - path: /config/config.toml
+            subPath: config.toml
             readOnly: true
-          - path: /config/server.toml
-            subPath: server.toml
-            readOnly: true
-          - path: /config/users.toml
-            subPath: users.toml
-            readOnly: true
-      # GLAuth parses every file in /config as TOML, so keep the certificate outside it
       tls:
         type: secret
         name: glauth-tls
