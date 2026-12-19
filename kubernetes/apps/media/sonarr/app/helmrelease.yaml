@@ -93,7 +93,7 @@ spec:
       data:
         type: nfs
         path: /mnt/tank/media
-        server: nas.home.arpa
+        server: nas.perry.cafe
       scripts:
         type: configMap
         name: sonarr-configmap

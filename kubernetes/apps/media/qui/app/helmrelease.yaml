@@ -91,7 +91,7 @@ spec:
       downloads:
         type: nfs
         path: /mnt/tank/media
-        server: nas.home.arpa
+        server: nas.perry.cafe
         globalMounts:
           - path: /downloads
             subPath: downloads/torrents

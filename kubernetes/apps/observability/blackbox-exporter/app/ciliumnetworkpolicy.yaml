@@ -35,8 +35,8 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # The probe targets in probes.yaml: ping the NAS (nas.home.arpa) and the
-    # PiKVM (pikvm.internal), and check NFS on the NAS.
+    # The probe targets in probes.yaml: ping the NAS (nas.perry.cafe) and the
+    # PiKVM (pikvm.perry.cafe), and check NFS on the NAS.
     - toCIDR:
         - 192.168.10.10/32
         - 192.168.1.4/32

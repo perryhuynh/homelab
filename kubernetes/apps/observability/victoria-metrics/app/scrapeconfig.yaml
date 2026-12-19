@@ -7,9 +7,9 @@ metadata:
 spec:
   staticConfigs:
     - targets:
-        - nas.home.arpa:9100
+        - nas.perry.cafe:9100
         - desktop.internal:9100
-        - pikvm.internal:9100
+        - pikvm.perry.cafe:9100
   metricsPath: /metrics
   relabelings:
     - action: replace
@@ -40,7 +40,7 @@ spec:
   staticConfigs:
     - targets:
         - desktop.internal:9633
-        - nas.home.arpa:9633
+        - nas.perry.cafe:9633
   metricsPath: /metrics
   relabelings:
     - action: replace
@@ -55,7 +55,7 @@ metadata:
 spec:
   staticConfigs:
     - targets:
-        - pikvm.internal
+        - pikvm.perry.cafe
   metricsPath: /api/export/prometheus/metrics
   relabelings:
     - action: replace
