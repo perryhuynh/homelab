@@ -14,7 +14,7 @@ spec:
             app.kubernetes.io/name: authelia
       toPorts:
         - ports:
-            - port: "389"
+            - port: "636"
               protocol: TCP
     # Kubelet probes and Prometheus share GLAuth's HTTP listener.
     - fromEntities:

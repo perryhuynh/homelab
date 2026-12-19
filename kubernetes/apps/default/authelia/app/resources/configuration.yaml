@@ -1,7 +1,9 @@
 ---
+certificates_directory: /certs
+
 authentication_backend:
   ldap:
-    address: ldap://glauth.default.svc.cluster.local:389
+    address: ldaps://glauth.default.svc.cluster.local:636
     implementation: glauth
     timeout: 5s
     start_tls: false

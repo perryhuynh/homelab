@@ -103,6 +103,16 @@ spec:
           - path: /config/configuration.yaml
             subPath: configuration.yaml
             readOnly: true
+      # Only the certificate to trust; the secret also holds GLAuth's private key
+      glauth-ca:
+        type: secret
+        name: glauth-tls
+        items:
+          - key: ca.crt
+            path: ca.crt
+        globalMounts:
+          - path: /certs
+            readOnly: true
       tmp:
         type: emptyDir
     route:
