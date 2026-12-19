@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
-  - ./generated-externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
   - ./password.yaml
