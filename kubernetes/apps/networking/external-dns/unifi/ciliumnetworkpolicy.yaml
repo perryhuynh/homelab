@@ -44,7 +44,7 @@ spec:
         - ports:
             - port: "6443"
               protocol: TCP
-    # The webhook shares a pod with ExternalDNS and calls unifi.internal.
+    # The webhook shares a pod with ExternalDNS and calls unifi.perry.cafe.
     - toCIDR:
         - 192.168.1.1/32
       toPorts:
