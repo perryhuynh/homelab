@@ -33,6 +33,11 @@ spec:
               repository: ghcr.io/authelia/authelia
               tag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
             env:
+              AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: glauth-secret
+                    key: search_password
               AUTHELIA_SERVER_ADDRESS: "tcp://0.0.0.0:80"
               AUTHELIA_SERVER_DISABLE_HEALTHCHECK: "true"
               AUTHELIA_TELEMETRY_METRICS_ADDRESS: tcp://0.0.0.0:8080
