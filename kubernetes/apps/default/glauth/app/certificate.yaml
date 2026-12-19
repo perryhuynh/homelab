@@ -3,38 +3,9 @@
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: glauth-selfsigned
+  name: glauth
 spec:
   selfSigned: {}
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: glauth-ca
-spec:
-  isCA: true
-  commonName: glauth-ca
-  secretName: glauth-ca
-  duration: 87600h # 10 years
-  privateKey:
-    algorithm: ECDSA
-    size: 256
-    # Keep the key on renewal so that the old CA certificate still verifies GLAuth
-    rotationPolicy: Never
-  issuerRef:
-    group: cert-manager.io
-    kind: Issuer
-    name: glauth-selfsigned
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: glauth-ca
-spec:
-  ca:
-    secretName: glauth-ca
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
 apiVersion: cert-manager.io/v1
@@ -43,7 +14,9 @@ metadata:
   name: glauth
 spec:
   secretName: glauth-tls
-  duration: 2160h # 90 days
+  commonName: glauth
+  # Authelia trusts this exact certificate, so a renewal interrupts logins until both apps restart
+  duration: 87600h # 10 years
   dnsNames:
     - glauth.default.svc.cluster.local
   privateKey:
@@ -56,4 +29,4 @@ spec:
   issuerRef:
     group: cert-manager.io
     kind: Issuer
-    name: glauth-ca
+    name: glauth
