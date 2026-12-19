@@ -106,8 +106,8 @@ identity_providers:
         id_token: [groups, email, email_verified, name, preferred_username]
     clients:
       - client_name: actual
-        client_id: "${ACTUAL_OAUTH_CLIENT_ID}"
-        client_secret: "${ACTUAL_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "ACTUAL_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "ACTUAL_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -115,8 +115,8 @@ identity_providers:
         redirect_uris: ["https://actual.perryhuynh.com/openid/callback"]
         userinfo_signed_response_alg: none
       - client_name: autobrr
-        client_id: "${AUTOBRR_OAUTH_CLIENT_ID}"
-        client_secret: "${AUTOBRR_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "AUTOBRR_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "AUTOBRR_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -124,8 +124,8 @@ identity_providers:
         redirect_uris: ["https://autobrr.perryhuynh.com/api/auth/oidc/callback"]
         userinfo_signed_response_alg: none
       - client_name: flux-operator
-        client_id: "${FLUX_OPERATOR_OAUTH_CLIENT_ID}"
-        client_secret: "${FLUX_OPERATOR_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "FLUX_OPERATOR_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "FLUX_OPERATOR_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         token_endpoint_auth_method: client_secret_basic
         require_pkce: true
@@ -138,8 +138,8 @@ identity_providers:
         redirect_uris: ["https://flux-operator.perryhuynh.com/oauth2/callback"]
         claims_policy: flux-operator
       - client_name: grafana
-        client_id: ${GRAFANA_OAUTH_CLIENT_ID}
-        client_secret: "${GRAFANA_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "GRAFANA_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "GRAFANA_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -170,8 +170,8 @@ identity_providers:
         lifespan: mcp
         userinfo_signed_response_alg: none
       - client_name: miru
-        client_id: "${MIRU_OAUTH_CLIENT_ID}"
-        client_secret: "${MIRU_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "MIRU_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "MIRU_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -183,8 +183,8 @@ identity_providers:
         claims_policy: miru
         userinfo_signed_response_alg: none
       - client_name: paperless
-        client_id: "${PAPERLESS_OAUTH_CLIENT_ID}"
-        client_secret: "${PAPERLESS_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "PAPERLESS_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "PAPERLESS_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -194,8 +194,8 @@ identity_providers:
         token_endpoint_auth_method: client_secret_post
         userinfo_signed_response_alg: none
       - client_name: qui
-        client_id: "${QUI_OAUTH_CLIENT_ID}"
-        client_secret: "${QUI_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "QUI_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "QUI_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
@@ -203,8 +203,8 @@ identity_providers:
         redirect_uris: ["https://qui.perryhuynh.com/api/auth/oidc/callback"]
         userinfo_signed_response_alg: none
       - client_name: trek
-        client_id: "${TREK_OAUTH_CLIENT_ID}"
-        client_secret: "${TREK_OAUTH_CLIENT_SECRET}"
+        client_id: {{ env "TREK_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "TREK_OAUTH_CLIENT_SECRET" | quote }}
         public: false
         authorization_policy: two_factor
         pre_configured_consent_duration: 1y
