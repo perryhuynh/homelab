@@ -53,7 +53,7 @@ spec:
             app.kubernetes.io/name: glauth
       toPorts:
         - ports:
-            - port: "389"
+            - port: "636"
               protocol: TCP
     - toEndpoints:
         - matchLabels:

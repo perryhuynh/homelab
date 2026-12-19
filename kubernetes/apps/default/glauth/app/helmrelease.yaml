@@ -97,13 +97,20 @@ spec:
           - path: /config/users.toml
             subPath: users.toml
             readOnly: true
+      # GLAuth parses every file in /config as TOML, so keep the certificate outside it
+      tls:
+        type: secret
+        name: glauth-tls
+        globalMounts:
+          - path: /tls
+            readOnly: true
     service:
       app:
         ports:
           http:
             port: *port
-          ldap:
-            port: 389
+          ldaps:
+            port: 636
     serviceMonitor:
       app:
         endpoints:
