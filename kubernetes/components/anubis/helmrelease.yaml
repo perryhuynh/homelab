@@ -47,7 +47,7 @@ spec:
               ED25519_PRIVATE_KEY_HEX:
                 valueFrom:
                   secretKeyRef:
-                    name: ${APP}-anubis-key
+                    name: ${APP}-anubis
                     key: ED25519_PRIVATE_KEY_HEX
               METRICS_BIND: ":9090"
               OG_EXPIRY_TIME: "24h"
