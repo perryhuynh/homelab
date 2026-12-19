@@ -65,7 +65,6 @@ spec:
         ssl: false
         prometheusEndpoint: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
       healthCheck:
-        # After all mounts move to generation 2, retire the old CSI keys.
         # Restrict ciphers only after all keys use aes256k, then explicitly unmute.
         # https://rook.io/docs/rook/latest/Storage-Configuration/Advanced/cephx-key-rotation/
         muteHealthWarning:
@@ -120,7 +119,7 @@ spec:
             keyType: aes256k
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
-            keepPriorKeyCountMax: 1 # Existing mounts still need generation 1.
+            keepPriorKeyCountMax: 0
           rbdMirrorPeer:
             keyType: aes256k
             keyRotationPolicy: KeyGeneration
