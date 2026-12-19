@@ -68,5 +68,5 @@ spec:
       value: NodeMemoryHighUtilization
       isRegex: false
     - name: instance
-      value: nas.home.arpa:9100
+      value: nas.perry.cafe:9100
       isRegex: false
