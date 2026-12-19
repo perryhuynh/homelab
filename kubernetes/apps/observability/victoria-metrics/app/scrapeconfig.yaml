@@ -55,7 +55,8 @@ metadata:
 spec:
   staticConfigs:
     - targets:
-        - pikvm.perry.cafe
+        - pikvm.perry.cafe:443
+  scheme: HTTPS
   metricsPath: /api/export/prometheus/metrics
   relabelings:
     - action: replace
