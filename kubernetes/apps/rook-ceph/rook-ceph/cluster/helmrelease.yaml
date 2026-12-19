@@ -65,8 +65,8 @@ spec:
         ssl: false
         prometheusEndpoint: http://vmsingle-victoria-metrics.observability.svc.cluster.local:8428
       healthCheck:
-        # Unresolvable while CSI keys stay on aes (kernel 7.0+ required for
-        # aes256k) and allowedCiphers therefore cannot be narrowed.
+        # After all mounts move to generation 2, retire the old CSI keys.
+        # Restrict ciphers only after all keys use aes256k, then explicitly unmute.
         # https://rook.io/docs/rook/latest/Storage-Configuration/Advanced/cephx-key-rotation/
         muteHealthWarning:
           AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
@@ -116,7 +116,15 @@ spec:
             keyRotationPolicy: KeyGeneration
             keyGeneration: 2
           csi:
-            keyType: aes # aes256k requires kernel 7.0+
+            # Talos 6.18.67 supports aes256k for kernel RBD mounts.
+            keyType: aes256k
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
+            keepPriorKeyCountMax: 1 # Existing mounts still need generation 1.
+          rbdMirrorPeer:
+            keyType: aes256k
+            keyRotationPolicy: KeyGeneration
+            keyGeneration: 2
       storage:
         useAllNodes: false
         useAllDevices: false
