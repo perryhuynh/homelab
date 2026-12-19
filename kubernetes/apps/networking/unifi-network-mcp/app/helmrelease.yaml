@@ -35,8 +35,8 @@ spec:
               UNIFI_MCP_ALLOWED_HOSTS: unifi-network-mcp.networking.svc.cluster.local
               UNIFI_MCP_HTTP_ENABLED: true
               UNIFI_MCP_HTTP_TRANSPORT: streamable-http
-              UNIFI_NETWORK_HOST: unifi.internal
-              UNIFI_NETWORK_VERIFY_SSL: false
+              UNIFI_NETWORK_HOST: unifi.perry.cafe
+              UNIFI_NETWORK_VERIFY_SSL: true
               UNIFI_POLICY_NETWORK_CREATE: false
               UNIFI_POLICY_NETWORK_DELETE: false
               UNIFI_POLICY_NETWORK_UPDATE: false
