@@ -68,7 +68,7 @@ spec:
       repository:
         type: nfs
         path: /mnt/tank/volsync
-        server: nas.home.arpa
+        server: nas.perry.cafe
       tmpfs:
         type: emptyDir
         globalMounts:

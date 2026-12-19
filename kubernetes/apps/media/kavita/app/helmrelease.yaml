@@ -86,7 +86,7 @@ spec:
       media:
         type: nfs
         path: /mnt/tank/media
-        server: nas.home.arpa
+        server: nas.perry.cafe
         globalMounts:
           - path: /media
             subPath: library/books

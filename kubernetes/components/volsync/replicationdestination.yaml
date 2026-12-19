@@ -29,7 +29,7 @@ spec:
         volumeSource:
           nfs:
             path: "/mnt/tank/volsync"
-            server: "nas.home.arpa"
+            server: "nas.perry.cafe"
     enableFileDeletion: true
     cleanupCachePVC: true
     cleanupTempPVC: true
