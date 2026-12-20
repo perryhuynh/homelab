@@ -111,12 +111,24 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.perryhuynh.com"
         parentRefs:
-          - name: envoy-internal
-            namespace: networking
-            sectionName: https
           - name: envoy-external
             namespace: networking
             sectionName: https
+        rules:
+          # Trek's MCP transport and OAuth endpoints are separate from browser sign-in.
+          - matches:
+              - path:
+                  type: RegularExpression
+                  value: '(?i)^/(mcp|oauth|api/oauth/authorize|\.well-known/oauth-(authorization-server|protected-resource))(/.*)?$'
+            filters:
+              - type: ExtensionRef
+                extensionRef:
+                  group: gateway.envoyproxy.io
+                  kind: HTTPRouteFilter
+                  name: trek-mcp-block
+          - backendRefs:
+              - identifier: app
+                port: *port
     service:
       app:
         ports:
