@@ -46,7 +46,8 @@ spec:
               FORCE_HTTPS: "true"
               TRUST_PROXY: "1"
               # oidc
-              OIDC_DISPLAY_NAME: Cloudflare Access
+              OIDC_ISSUER: https://auth.perryhuynh.com
+              OIDC_DISPLAY_NAME: Authelia
               OIDC_ONLY: "true"
               OIDC_SCOPE: openid email profile groups
             envFrom:
