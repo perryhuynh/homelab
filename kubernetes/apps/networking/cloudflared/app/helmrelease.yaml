@@ -84,7 +84,7 @@ spec:
                 originRequest:
                   access:
                     required: true
-                    teamName: trek-access-team-unconfigured
+                    teamName: perryhuynh
                     audTag:
                       - "5ae1c383cfd9d5b03466b9c1cb1f8ff58ff51e826562a2558688975315522c08"
                   http2Origin: true

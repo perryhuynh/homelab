@@ -43,7 +43,7 @@ spec:
               - matchPattern: "*"
     # Cloudflare Access token signing keys.
     - toFQDNs:
-        - matchName: trek-access-team-unconfigured.cloudflareaccess.com
+        - matchName: perryhuynh.cloudflareaccess.com
       toPorts:
         - ports:
             - port: "443"
