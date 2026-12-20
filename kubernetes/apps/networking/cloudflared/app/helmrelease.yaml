@@ -101,6 +101,11 @@ spec:
                 service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
               - service: http_status:404
     defaultPodOptions:
+      dnsConfig:
+        options:
+          # Resolve the Access signing-key hostname before trying cluster search domains.
+          - name: ndots
+            value: "1"
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
