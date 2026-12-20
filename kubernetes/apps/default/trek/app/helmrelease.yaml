@@ -125,19 +125,10 @@ spec:
                 extensionRef:
                   group: gateway.envoyproxy.io
                   kind: HTTPRouteFilter
-                  name: &mcpBlock trek-mcp-block
+                  name: trek-mcp-block
           - backendRefs:
               - identifier: app
                 port: *port
-    rawResources:
-      mcp-block:
-        forceRename: *mcpBlock
-        manifest:
-          apiVersion: gateway.envoyproxy.io/v1alpha1
-          kind: HTTPRouteFilter
-          spec:
-            directResponse:
-              statusCode: 404
     service:
       app:
         ports:
