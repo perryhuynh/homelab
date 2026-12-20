@@ -115,6 +115,9 @@ spec:
           - name: envoy-internal
             namespace: networking
             sectionName: https
+          - name: envoy-external
+            namespace: networking
+            sectionName: https
     service:
       app:
         ports:
