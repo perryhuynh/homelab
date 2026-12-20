@@ -93,6 +93,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: trek
+            app.kubernetes.io/instance: trek
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
     # Authelia's /jwks.json bypasses Anubis.
     - toEndpoints:
         - matchLabels:

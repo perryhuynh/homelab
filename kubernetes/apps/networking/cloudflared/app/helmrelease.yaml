@@ -80,6 +80,18 @@ spec:
         data:
           config.yaml: |
             ingress:
+              - hostname: trek.perryhuynh.com
+                originRequest:
+                  access:
+                    required: true
+                    teamName: perryhuynh
+                    audTag:
+                      - "5ae1c383cfd9d5b03466b9c1cb1f8ff58ff51e826562a2558688975315522c08"
+                  http2Origin: true
+                  keepAliveTimeout: 3600s
+                  originServerName: external.perryhuynh.com
+                  tcpKeepAlive: 7200s
+                service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
               - hostname: "*.perryhuynh.com"
                 originRequest:
                   http2Origin: true
