@@ -42,9 +42,8 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
-    # OIDC against auth.perryhuynh.com (through Cloudflare), and map, weather
-    # and place lookups. Private ranges are excluded so trek cannot reach the
-    # LAN or other cluster pods.
+    # Cloudflare Access OIDC and map, weather, and place lookups.
+    # Exclude private ranges to prevent access to the LAN and other pods.
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
