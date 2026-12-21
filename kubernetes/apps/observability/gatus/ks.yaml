@@ -22,8 +22,7 @@ spec:
       ANUBIS_TARGET: http://gatus.observability.svc.cluster.local
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: gatus
   targetNamespace: *namespace
   wait: true

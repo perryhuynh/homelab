@@ -28,9 +28,8 @@ spec:
       VOLSYNC_CAPACITY: 5Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: home-assistant
   targetNamespace: *namespace
   wait: true
 ---
@@ -50,8 +49,7 @@ spec:
   path: ./kubernetes/apps/default/home-assistant/mcp
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: home-assistant
   targetNamespace: *namespace
   wait: true

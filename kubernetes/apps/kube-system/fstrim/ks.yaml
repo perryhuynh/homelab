@@ -13,8 +13,7 @@ spec:
   path: ./kubernetes/apps/kube-system/fstrim/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: fstrim
   targetNamespace: *namespace
   wait: true

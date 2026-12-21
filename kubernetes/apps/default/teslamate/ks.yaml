@@ -22,9 +22,8 @@ spec:
       APP: *app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: teslamate
   targetNamespace: *namespace
   wait: true
 ---
@@ -57,8 +56,7 @@ spec:
   path: ./kubernetes/apps/default/teslamate/database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: teslamate
   targetNamespace: database
   wait: true

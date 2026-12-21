@@ -20,9 +20,8 @@ spec:
       APP: *app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: prowlarr
   targetNamespace: *namespace
   wait: true
 ---
@@ -55,8 +54,7 @@ spec:
   path: ./kubernetes/apps/media/prowlarr/database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: prowlarr
   targetNamespace: database
   wait: true

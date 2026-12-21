@@ -28,8 +28,7 @@ spec:
       VOLSYNC_PGID: "10001"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: miru
   targetNamespace: *namespace
   wait: true

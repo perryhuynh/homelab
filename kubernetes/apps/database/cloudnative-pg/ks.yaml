@@ -16,9 +16,8 @@ spec:
   path: ./kubernetes/apps/database/cloudnative-pg/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   targetNamespace: *namespace
   wait: true
 ---
@@ -38,9 +37,8 @@ spec:
   path: ./kubernetes/apps/database/cloudnative-pg/plugin-barman-cloud
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   targetNamespace: *namespace
   wait: true
 ---
@@ -91,8 +89,7 @@ spec:
         optional: false
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   targetNamespace: *namespace
   wait: false

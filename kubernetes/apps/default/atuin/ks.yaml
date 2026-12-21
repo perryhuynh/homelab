@@ -18,9 +18,8 @@ spec:
       APP: *app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: atuin
   targetNamespace: *namespace
   wait: true
 ---
@@ -53,8 +52,7 @@ spec:
   path: ./kubernetes/apps/default/atuin/database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: atuin
   targetNamespace: database
   wait: true

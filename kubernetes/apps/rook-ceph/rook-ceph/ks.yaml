@@ -18,9 +18,8 @@ spec:
   path: ./kubernetes/apps/rook-ceph/rook-ceph/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: rook-ceph
   targetNamespace: *namespace
   wait: false
 ---
@@ -59,9 +58,8 @@ spec:
   path: ./kubernetes/apps/rook-ceph/rook-ceph/cluster
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: rook-ceph
   targetNamespace: *namespace
   timeout: 15m
   wait: false

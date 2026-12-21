@@ -15,8 +15,7 @@ spec:
   path: ./kubernetes/apps/observability/grafana-mcp/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-mcp
   targetNamespace: *namespace
   wait: true

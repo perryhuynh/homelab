@@ -17,6 +17,8 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-operator/app
   prune: true
+  # Stays on the GitRepository: if source-watcher is down, no ExternalArtifact
+  # updates, and this must still apply a fix from Git.
   sourceRef:
     kind: GitRepository
     name: flux-system

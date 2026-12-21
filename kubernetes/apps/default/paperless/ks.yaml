@@ -32,9 +32,8 @@ spec:
       VOLSYNC_GID: "1000"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: paperless
   targetNamespace: *namespace
   wait: true
 
@@ -68,9 +67,8 @@ spec:
   path: ./kubernetes/apps/default/paperless/database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: paperless
   targetNamespace: database
   wait: true
 ---
@@ -88,9 +86,8 @@ spec:
   path: ./kubernetes/apps/default/paperless/gotenberg
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: paperless
   targetNamespace: *namespace
   wait: true
 ---
@@ -108,8 +105,7 @@ spec:
   path: ./kubernetes/apps/default/paperless/tika
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: paperless
   targetNamespace: *namespace
   wait: true
