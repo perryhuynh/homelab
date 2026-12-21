@@ -27,8 +27,7 @@ spec:
       VOLSYNC_CAPACITY: 1Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: kavita
   targetNamespace: *namespace
   wait: true

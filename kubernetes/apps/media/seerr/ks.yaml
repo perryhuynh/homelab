@@ -40,8 +40,7 @@ spec:
       VOLSYNC_CAPACITY: 1Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: seerr
   targetNamespace: *namespace
   wait: true

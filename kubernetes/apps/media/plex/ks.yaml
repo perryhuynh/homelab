@@ -35,9 +35,8 @@ spec:
         name: plex
         optional: false
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: plex
   targetNamespace: *namespace
   wait: true
 ---
@@ -58,9 +57,8 @@ spec:
   path: ./kubernetes/apps/media/plex/auto-languages
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: plex
   targetNamespace: *namespace
   wait: true
 ---
@@ -81,8 +79,7 @@ spec:
   path: ./kubernetes/apps/media/plex/imagemaid
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: plex
   targetNamespace: *namespace
   wait: true

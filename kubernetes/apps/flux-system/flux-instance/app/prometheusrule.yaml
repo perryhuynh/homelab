@@ -29,6 +29,17 @@ spec:
           labels:
             severity: critical
 
+        - # Without the generator, no app picks up a new commit
+          alert: ArtifactGeneratorAbsent
+          expr: |-
+            absent(flux_resource_info{kind="ArtifactGenerator", exported_namespace="flux-system", name="apps"})
+          for: 5m
+          annotations:
+            summary: >-
+              ArtifactGenerator apps metric is missing
+          labels:
+            severity: critical
+
         - # While the generator fails, apps stay Ready on their last revision
           alert: ArtifactGeneratorReconciliationFailure
           expr: |-

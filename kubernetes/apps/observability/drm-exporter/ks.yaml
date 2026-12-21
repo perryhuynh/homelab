@@ -17,8 +17,7 @@ spec:
   path: ./kubernetes/apps/observability/drm-exporter/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: drm-exporter
   targetNamespace: *namespace
   wait: true

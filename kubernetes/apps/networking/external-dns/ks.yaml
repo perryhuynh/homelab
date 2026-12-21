@@ -21,9 +21,8 @@ spec:
   path: ./kubernetes/apps/networking/external-dns/cloudflare
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: external-dns
   targetNamespace: *namespace
   wait: false
 ---
@@ -41,8 +40,7 @@ spec:
   path: ./kubernetes/apps/networking/external-dns/unifi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: external-dns
   targetNamespace: *namespace
   wait: false

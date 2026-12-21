@@ -21,8 +21,7 @@ spec:
       GATUS_PORT: "1883"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: mosquitto
   targetNamespace: *namespace
   wait: true

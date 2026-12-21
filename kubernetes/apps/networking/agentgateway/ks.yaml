@@ -18,9 +18,8 @@ spec:
   path: ./kubernetes/apps/networking/agentgateway/crds
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: agentgateway
   targetNamespace: *namespace
   wait: false
 ---
@@ -40,9 +39,8 @@ spec:
   path: ./kubernetes/apps/networking/agentgateway/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: agentgateway
   targetNamespace: *namespace
   wait: true
 ---
@@ -62,8 +60,7 @@ spec:
   path: ./kubernetes/apps/networking/agentgateway/gateway
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: agentgateway
   targetNamespace: *namespace
   wait: true

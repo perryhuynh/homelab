@@ -31,8 +31,7 @@ spec:
       VOLSYNC_CAPACITY: 2Gi
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: qui
   targetNamespace: *namespace
   wait: true

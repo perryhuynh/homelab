@@ -13,8 +13,7 @@ spec:
   path: ./kubernetes/apps/networking/unifi-network-mcp/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: unifi-network-mcp
   targetNamespace: *namespace
   wait: true

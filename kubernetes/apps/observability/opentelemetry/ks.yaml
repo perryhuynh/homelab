@@ -15,9 +15,8 @@ spec:
   path: ./kubernetes/apps/observability/opentelemetry/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: opentelemetry
   targetNamespace: *namespace
   wait: true
 ---
@@ -37,8 +36,7 @@ spec:
   path: ./kubernetes/apps/observability/opentelemetry/collector
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: opentelemetry
   targetNamespace: *namespace
   wait: true

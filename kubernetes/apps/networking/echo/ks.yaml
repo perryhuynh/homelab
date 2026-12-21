@@ -18,8 +18,7 @@ spec:
     substitute:
       APP: *app
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: echo
   targetNamespace: *namespace
   wait: true

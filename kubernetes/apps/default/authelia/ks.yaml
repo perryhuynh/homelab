@@ -24,9 +24,8 @@ spec:
       ANUBIS_TARGET: http://authelia.default.svc.cluster.local
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: authelia
   targetNamespace: *namespace
   wait: true
 ---
@@ -59,8 +58,7 @@ spec:
   path: ./kubernetes/apps/default/authelia/database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: authelia
   targetNamespace: database
   wait: true
