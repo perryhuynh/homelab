@@ -51,6 +51,21 @@ spec:
           labels:
             severity: critical
 
+        - # source-watcher reconciles each generator at least once an hour. If it
+          # stalls, the generator stays Ready, and no app picks up a new commit.
+          alert: SourceWatcherStalled
+          expr: |-
+            (
+              sum(increase(controller_runtime_reconcile_total{namespace="flux-system", controller="artifactgenerator", result=~"requeue_after|success"}[2h]))
+              or vector(0)
+            ) < 1
+          for: 15m
+          annotations:
+            summary: >-
+              source-watcher has not reconciled an ArtifactGenerator for 2 hours
+          labels:
+            severity: critical
+
         - alert: HelmReleaseReconciliationFailure
           expr: |-
             flux_resource_info{kind="HelmRelease", ready!="True"} == 1
