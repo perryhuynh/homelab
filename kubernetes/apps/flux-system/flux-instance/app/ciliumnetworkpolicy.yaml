@@ -30,7 +30,7 @@ spec:
         - matchExpressions:
             - key: app
               operator: In
-              values: ["helm-controller", "kustomize-controller", "source-controller"]
+              values: ["helm-controller", "kustomize-controller", "source-controller", "source-watcher"]
       toPorts:
         - ports:
             - port: "9090"

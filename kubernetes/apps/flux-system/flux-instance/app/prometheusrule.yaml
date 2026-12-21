@@ -29,6 +29,17 @@ spec:
           labels:
             severity: critical
 
+        - # While the generator fails, apps stay Ready on their last revision
+          alert: ArtifactGeneratorReconciliationFailure
+          expr: |-
+            flux_resource_info{kind="ArtifactGenerator", ready!="True"} == 1
+          for: 5m
+          annotations:
+            summary: >-
+              ArtifactGenerator {{ $labels.name }} in {{ $labels.exported_namespace }} is not ready
+          labels:
+            severity: critical
+
         - alert: HelmReleaseReconciliationFailure
           expr: |-
             flux_resource_info{kind="HelmRelease", ready!="True"} == 1
