@@ -13,7 +13,6 @@ spec:
     - ../../../../components/volsync
   dependsOn:
     - name: qbittorrent
-      namespace: media
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: volsync

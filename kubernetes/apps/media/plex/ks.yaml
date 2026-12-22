@@ -52,7 +52,6 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: plex
-      namespace: media
   interval: 1h
   path: ./kubernetes/apps/media/plex/auto-languages
   prune: true
@@ -74,7 +73,6 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: plex
-      namespace: media
   interval: 1h
   path: ./kubernetes/apps/media/plex/imagemaid
   prune: true

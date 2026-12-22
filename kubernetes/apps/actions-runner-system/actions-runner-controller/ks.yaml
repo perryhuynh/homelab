@@ -35,7 +35,6 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: actions-runner-controller
-      namespace: *namespace
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h

@@ -10,7 +10,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: victoria-metrics
+    - name: prometheus-operator-crds
   interval: 1h
   path: ./kubernetes/apps/observability/unpoller/app
   prune: true

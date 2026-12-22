@@ -15,9 +15,7 @@ spec:
   dependsOn:
     - name: paperless-database
     - name: paperless-gotenberg
-      namespace: default
     - name: paperless-tika
-      namespace: default
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: volsync
