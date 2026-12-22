@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 0.3.6
+        tag: 0.3.7
       url: oci://ghcr.io/home-operations/charts/drm-exporter
       verify:
         provider: cosign
