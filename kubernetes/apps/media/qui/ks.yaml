@@ -20,7 +20,6 @@ spec:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: qbittorrent
-      namespace: media
     - name: volsync
       namespace: volsync-system
   interval: 1h

@@ -18,8 +18,6 @@ spec:
       namespace: rook-ceph
     - name: snapshot-controller
       namespace: kube-system
-    - name: openebs
-      namespace: openebs-system
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease

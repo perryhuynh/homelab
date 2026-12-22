@@ -15,7 +15,6 @@ spec:
   dependsOn:
     - name: authelia-database
     - name: glauth
-      namespace: default
   interval: 1h
   path: ./kubernetes/apps/default/authelia/app
   postBuild:
