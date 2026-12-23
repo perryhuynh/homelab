@@ -32,7 +32,7 @@ spec:
             app.kubernetes.io/instance: victoria-metrics
       toPorts:
         - ports:
-            - port: "80"
+            - port: "9090"
               protocol: TCP
   egress:
     - toEndpoints:

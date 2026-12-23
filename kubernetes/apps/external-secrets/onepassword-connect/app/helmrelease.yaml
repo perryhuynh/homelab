@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 2.4.3
+        tag: 2.4.4
       url: oci://ghcr.io/1password/connect
   values:
     connect:
@@ -19,7 +19,7 @@ spec:
         reloader.stakater.com/auto: "true"
       api:
         httpPort: 80
-        imageRepository: ghcr.io/1password/connect-api
+        imageRepository: mirror.gcr.io/1password/connect-api
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-secret
@@ -27,7 +27,7 @@ spec:
         resources:
           limits:
             memory: 128Mi
-        imageRepository: ghcr.io/1password/connect-sync
+        imageRepository: mirror.gcr.io/1password/connect-sync
   postRenderers:
     - kustomize:
         patches:
@@ -38,3 +38,30 @@ spec:
               - op: add
                 path: /spec/template/spec/automountServiceAccountToken
                 value: false
+          # Serve /metrics on its own port. The chart sets this variable on both
+          # containers with customEnvVars, so patch only the API container.
+          - target:
+              kind: Deployment
+              name: onepassword-connect
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/env/-
+                value:
+                  name: OP_METRICS_PORT
+                  value: "9090"
+          - target:
+              kind: Service
+              name: onepassword-connect
+            patch: |
+              - op: add
+                path: /spec/ports/-
+                value:
+                  name: metrics
+                  port: 9090
+          - target:
+              kind: ServiceMonitor
+              name: onepassword-connect
+            patch: |
+              - op: replace
+                path: /spec/endpoints/0/port
+                value: metrics
