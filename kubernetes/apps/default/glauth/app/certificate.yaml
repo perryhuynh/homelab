@@ -1,13 +1,4 @@
 ---
-# Self-signed issuer that only signs the GLAuth CA below.
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: glauth-selfsigned
-spec:
-  selfSigned: {}
----
 # Authelia trusts this CA through ca.crt in glauth-tls, so the serving
 # certificate can renew without breaking LDAPS. Renewing the CA itself
 # changes what Authelia trusts.
@@ -28,15 +19,6 @@ spec:
     group: cert-manager.io
     kind: Issuer
     name: glauth-selfsigned
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: glauth-ca
-spec:
-  ca:
-    secretName: glauth-ca
 ---
 # Reloader restarts GLAuth (and Authelia, which mounts ca.crt) when this renews.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
