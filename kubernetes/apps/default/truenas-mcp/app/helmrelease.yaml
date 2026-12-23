@@ -114,7 +114,7 @@ spec:
         type: image
         image:
           repository: ghcr.io/truenas/mcp
-          tag: 0.2.4@sha256:2a300e4a551d0e235fc52500fbed43f97e7192a9b761c40d9428f4260fd5a340
+          tag: 0.2.5@sha256:ffbbb69f2cc23c0cb52e46027407012fd1c51f9166212db36edcc878cb58d343
         globalMounts:
           - path: /truenas
             readOnly: true
