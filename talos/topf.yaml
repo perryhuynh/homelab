@@ -6,7 +6,7 @@ clusterEndpoint: https://192.168.10.20:6443
 
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.37.4
-talosVersion: v1.14.9
+talosVersion: v1.15.0
 
 schematicId: "@schematic.yaml"
 
