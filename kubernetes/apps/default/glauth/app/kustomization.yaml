@@ -7,4 +7,5 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./issuer.yaml
   - ./password.yaml
