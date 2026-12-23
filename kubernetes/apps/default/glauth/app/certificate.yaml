@@ -1,12 +1,44 @@
 ---
+# Self-signed issuer that only signs the GLAuth CA below.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
-  name: glauth
+  name: glauth-selfsigned
 spec:
   selfSigned: {}
 ---
+# Authelia trusts this CA through ca.crt in glauth-tls, so the serving
+# certificate can renew without breaking LDAPS. Renewing the CA itself
+# changes what Authelia trusts.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: glauth-ca
+spec:
+  isCA: true
+  secretName: glauth-ca
+  commonName: glauth-ca
+  duration: 87600h # 10 years
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: glauth-selfsigned
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: glauth-ca
+spec:
+  ca:
+    secretName: glauth-ca
+---
+# Reloader restarts GLAuth (and Authelia, which mounts ca.crt) when this renews.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -15,8 +47,7 @@ metadata:
 spec:
   secretName: glauth-tls
   commonName: glauth
-  # Authelia trusts this exact certificate, so a renewal interrupts logins until both apps restart
-  duration: 87600h # 10 years
+  duration: 2160h # 90 days
   dnsNames:
     - glauth.default.svc.cluster.local
   privateKey:
@@ -29,4 +60,4 @@ spec:
   issuerRef:
     group: cert-manager.io
     kind: Issuer
-    name: glauth
+    name: glauth-ca
