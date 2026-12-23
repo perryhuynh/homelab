@@ -1,7 +1,11 @@
 ---
-# Enable host dns
+# Enable host dns. Talos 1.15 added public IPv6 resolvers to its defaults, and
+# DHCP offers only an IPv4 one, so the defaults stayed in the list. Servers set
+# here replace the DHCP and default servers.
 apiVersion: v1alpha1
 kind: ResolverConfig
+nameservers:
+  - address: 192.168.10.1
 hostDNS:
   enabled: true
   resolveMemberNames: true

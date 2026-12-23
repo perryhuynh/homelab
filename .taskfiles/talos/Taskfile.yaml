@@ -42,7 +42,7 @@ tasks:
   generate-config:
     desc: Render Talos machine configs without applying them
     dir: '{{.TALOS_DIR}}'
-    cmd: topf render --output clusterconfig
+    cmd: topf render --online --output clusterconfig
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
       - test -f {{.SOPS_AGE_KEY_FILE}}
@@ -72,7 +72,7 @@ tasks:
     desc: Resets nodes back to maintenance mode
     dir: '{{.TALOS_DIR}}'
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
-    cmd: topf reset {{if eq .CLI_FORCE true}}--full{{end}} --wait-for-maintenance
+    cmd: topf reset --wait-for-maintenance
     preconditions:
       - which topf
 
