@@ -19,7 +19,11 @@ spec:
           - issuer: "^https://token.actions.githubusercontent.com$"
             subject: "^https://github.com/spegel-org/spegel.*$"
   values:
+    service:
+      registry:
+        nodePort: 30020
     spegel:
+      containerdMirrorAdd: false
       containerdSock: /run/containerd/containerd.sock
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
     serviceMonitor:
