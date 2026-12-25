@@ -6,5 +6,4 @@ allowedRoles:
   - os:admin
   - os:operator
 allowedKubernetesNamespaces:
-  - actions-runner-system
   - system-upgrade

@@ -1,22 +1,11 @@
 ---
-# Configure etcd. Talos 1.15 moved cluster.etcd to EtcdMemberConfig and the two
-# cannot be combined, so pick the form by the version the node runs. Drop the
-# else branch once every control plane runs Talos 1.15.
-{{ if semverCompare ">= 1.15.0-0" (.Node.RuntimeData.TalosVersion | default .Node.TalosVersion | default .TalosVersion) -}}
+# Configure etcd
 apiVersion: v1alpha1
 kind: EtcdMemberConfig
 extraArgs:
   listen-metrics-urls: http://0.0.0.0:2381
 advertisedSubnets:
   - 192.168.10.0/24
-{{- else -}}
-cluster:
-  etcd:
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-    advertisedSubnets:
-      - 192.168.10.0/24
-{{- end }}
 ---
 # Allow scheduling on control planes
 apiVersion: v1alpha1
