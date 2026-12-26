@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/glauth/glauth
-              tag: v2.5.5@sha256:93ab36290732545b25557ae937386123777e59f25d60880ad8a44a4538c0efc5
+              tag: v2.5.6@sha256:9c21209f499f8b3efa9fd0c7ac903e898247ac11c39a8070be2f0ca8d9c99b58
             command:
               - "/app/glauth"
               - "-c"
