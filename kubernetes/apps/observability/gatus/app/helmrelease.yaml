@@ -38,6 +38,7 @@ spec:
               tag: 2.20.0@sha256:311f9109bca31e5986c1d763cb697d91f0fa6d4d033f1040076d9082f41496a7
             env:
               FOLDER: &configDir /config
+              FOLDER_ANNOTATION_RESTRICT: true
               LABEL: gatus.io/enabled
               METHOD: WATCH
               NAMESPACE: ALL
