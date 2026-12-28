@@ -8,6 +8,7 @@ spec:
   allowedNamespaces:
     list:
       - default
+      - kopiur-system
   backend:
     filesystem:
       path: /repo
