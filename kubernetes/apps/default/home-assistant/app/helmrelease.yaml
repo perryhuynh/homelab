@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       home-assistant:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -82,6 +83,16 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
     defaultPodOptions:
       # fixed hostname so /etc/hosts always maps "home-assistant" to the pod IP; HA's
       # UI-managed http server_host is set to it to avoid listening on the IoT VLAN (eth1)
@@ -102,8 +113,6 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      config:
-        existingClaim: home-assistant
       cache:
         existingClaim: home-assistant-cache
         globalMounts:
