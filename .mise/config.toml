@@ -1,0 +1,46 @@
+min_version = "2026.11.3"
+monorepo_root = true
+
+[env]
+KUBECONFIG = "{{config_root}}/kubeconfig"
+MINIJINJA_CONFIG_FILE = "{{config_root}}/.minijinja.toml"
+SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
+TALOSCONFIG = "{{config_root}}/talos/talosconfig"
+
+[tools]
+"aqua:helmfile/vals" = "0.54.0"
+
+[monorepo]
+config_roots = ["bootstrap", "kubernetes", "talos"]
+
+[task_config]
+cascade = true
+shell = "bash -euo pipefail -c"
+
+# Shell completion runs this outside the task environment, from the caller's directory.
+[task_templates.node]
+usage = '''
+complete "node" run="yq '.nodes[].host' \"$(git rev-parse --show-toplevel)\"/talos/topf.yaml"
+'''
+
+# Prints the IP of a node from talos/topf.yaml. The node tasks call it first, so it
+# also rejects names that are not a single host name. yq string equality treats "*" as
+# a wildcard, and topf --nodes-filter takes a regex, so only [a-z0-9-] names are allowed.
+[tasks.node-ip]
+hide = true
+usage = 'arg "<node>"'
+run = '''
+if [[ ! "$usage_node" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+    echo "Invalid node name: $usage_node" >&2
+    exit 1
+fi
+ips="$(yq '[.nodes[] | select(.host == strenv(usage_node)) | .ip] | select(length == 1) | .[0]' "$MISE_MONOREPO_ROOT/talos/topf.yaml")"
+if [[ -z "$ips" || "$ips" == "null" ]]; then
+    echo "Node not found in talos/topf.yaml: $usage_node" >&2
+    exit 1
+fi
+echo "$ips"
+'''
+
+[settings]
+task.quiet = true

@@ -1,0 +1,91 @@
+[tasks.apply]
+description = "Apply Talos config to all nodes"
+usage = 'flag "--mode <mode>" default="auto" help="topf apply mode"'
+run = 'topf apply --mode="$usage_mode"'
+
+[tasks.apply-node]
+description = "Apply Talos config to a node"
+extends = "node"
+usage = '''
+arg "<node>" help="Node to apply the config to"
+flag "--mode <mode>" default="auto" help="topf apply mode"
+'''
+run = '''
+mise run //:node-ip "$usage_node" >/dev/null
+topf apply --nodes-filter "^${usage_node}\$" --mode="$usage_mode"
+'''
+
+[tasks.diff]
+description = "Show the Talos config changes that would be applied"
+run = 'topf apply --dry-run'
+
+[tasks.generate-config]
+description = "Render Talos machine configs without applying them"
+run = 'topf render --online --output clusterconfig'
+
+[tasks.talosconfig]
+description = "Generate the Talos client config"
+# Write to a temporary file first, so a failed run does not empty the working talosconfig.
+run = '''
+tmp="$(mktemp talosconfig.XXXXXX)"
+trap 'rm -f "$tmp"' EXIT
+topf talosconfig > "$tmp"
+test -s "$tmp"
+mv "$tmp" talosconfig
+'''
+
+[tasks.reboot-node]
+description = "Reboot Talos on a node"
+extends = "node"
+usage = '''
+arg "<node>" help="Node to reboot"
+flag "--mode <mode>" default="powercycle" help="talosctl reboot mode"
+'''
+run = '''
+ip="$(mise run //:node-ip "$usage_node")"
+talosctl --nodes "$ip" get machineconfig >/dev/null
+talosctl --nodes "$ip" reboot --mode="$usage_mode"
+'''
+
+[tasks.reset-cluster]
+description = "Reset all nodes back to maintenance mode"
+confirm = { message = "This will destroy your cluster and reset the nodes back to maintenance mode... continue?", default = "no" }
+run = 'topf reset --wait-for-maintenance'
+
+[tasks.reset-node]
+description = "Reset Talos on a node"
+extends = "node"
+usage = 'arg "<node>" help="Node to reset"'
+confirm = { message = "Reset Talos node {{ usage.node }} ... continue?", default = "no" }
+run = '''
+ip="$(mise run //:node-ip "$usage_node")"
+talosctl --nodes "$ip" get machineconfig >/dev/null
+topf reset --nodes-filter "^${usage_node}\$" --wait-for-maintenance
+'''
+
+[tasks.shutdown-cluster]
+description = "Shut down Talos on every node"
+confirm = { message = "Shutdown the Talos cluster ... continue?", default = "no" }
+run = '''
+nodes="$(talosctl config info --output json | jq --exit-status --join-output '[.nodes[]] | join(",")')"
+talosctl --nodes "$nodes" get machineconfig >/dev/null
+talosctl shutdown --nodes "$nodes" --force
+'''
+
+[tasks.upgrade-k8s]
+description = "Upgrade Kubernetes to the version pinned in topf.yaml"
+run = '''
+version="$(yq --exit-status '.kubernetesVersion' topf.yaml)"
+talosctl config info >/dev/null
+talosctl upgrade-k8s --to "$version"
+'''
+
+[tasks.upgrade-node]
+description = "Upgrade Talos on a node"
+extends = "node"
+usage = 'arg "<node>" help="Node to upgrade"'
+run = '''
+ip="$(mise run //:node-ip "$usage_node")"
+talosctl --nodes "$ip" get machineconfig >/dev/null
+topf upgrade --nodes-filter "^${usage_node}\$" --drain
+'''

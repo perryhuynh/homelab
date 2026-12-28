@@ -14,11 +14,21 @@ spec:
     storageClassName: {{ ENV.STORAGE_CLASS_NAME }}
     accessModes: {{ ENV.ACCESS_MODES }}
     previous: {{ ENV.PREVIOUS }}
+    restoreAsOf: "{{ ENV.RESTORE_AS_OF }}"
     moverSecurityContext:
       runAsUser: {{ ENV.PUID }}
       runAsGroup: {{ ENV.PGID }}
       fsGroup: {{ ENV.PGID }}
       fsGroupChangePolicy: OnRootMismatch
+    cacheAccessModes:
+      - ReadWriteOnce
+    cacheStorageClassName: {{ ENV.STORAGE_CLASS_NAME }}
+    moverVolumes:
+      - mountPath: repository
+        volumeSource:
+          nfs:
+            path: /mnt/tank/volsync
+            server: nas.perry.cafe
     enableFileDeletion: true
     cleanupCachePVC: true
     cleanupTempPVC: true

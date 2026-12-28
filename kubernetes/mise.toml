@@ -1,0 +1,348 @@
+[tasks.browse-pvc]
+description = "Mount a PVC to a temporary container"
+interactive = true
+usage = '''
+arg "<claim>" help="Name of the PersistentVolumeClaim"
+flag "-n --namespace <namespace>" default="default"
+'''
+run = '''
+kubectl --namespace "$usage_namespace" get persistentvolumeclaims "$usage_claim" >/dev/null
+kubectl browse-pvc --namespace "$usage_namespace" --image mirror.gcr.io/library/alpine:latest "$usage_claim"
+'''
+
+[tasks.debug-node]
+description = "Open a shell in a debug pod on a node"
+extends = "node"
+interactive = true
+usage = 'arg "<node>" help="Name of the node"'
+run = '''
+kubectl get nodes "$usage_node" >/dev/null
+# Create the debug pod without attaching, so the task knows the exact pod that it made and
+# deletes only that pod at the end, not another session on the same node.
+out="$(kubectl debug "node/$usage_node" -n kube-system --attach=false -it \
+    --image=mirror.gcr.io/library/alpine:latest --profile=sysadmin)"
+pod="$(sed -n 's/^Creating debugging pod \([^ ]*\) with container .*/\1/p' <<<"$out")"
+if [[ -z "$pod" ]]; then
+    echo "ERROR: could not read the debug pod name from: $out" >&2
+    exit 1
+fi
+trap 'kubectl delete pod -n kube-system "$pod" --ignore-not-found --wait=false' EXIT
+kubectl wait pod -n kube-system "$pod" --for=condition=Ready --timeout=2m
+kubectl attach -n kube-system -it "$pod" -c debugger
+'''
+
+[tasks.sync-secrets]
+description = "Sync all ExternalSecrets"
+run = '''
+kubectl get externalsecret --all-namespaces --no-headers \
+    --output=jsonpath='{range .items[*]}{.metadata.namespace} {.metadata.name}{"\n"}{end}' |
+    while read -r ns name; do
+        kubectl --namespace "$ns" annotate externalsecret "$name" force-sync="$(date +%s)" --overwrite
+    done
+'''
+
+[tasks.cleanse-pods]
+description = "Delete pods with a Failed, Pending, or Succeeded phase"
+run = '''
+for phase in Failed Pending Succeeded; do
+    kubectl delete pods --all-namespaces --field-selector "status.phase=$phase" --ignore-not-found=true
+done
+'''
+
+# https://docs.github.com/en/enterprise-cloud@latest/actions/hosting-your-own-runners/managing-self-hosted-runners-with-actions-runner-controller/deploying-runner-scale-sets-with-actions-runner-controller#upgrading-arc
+[tasks.upgrade-arc]
+description = "Upgrade the Actions Runner Controller"
+run = '''
+helm -n actions-runner-system uninstall homelab-actions-runner
+helm -n actions-runner-system uninstall actions-runner-controller
+sleep 5
+flux -n actions-runner-system reconcile hr actions-runner-controller
+flux -n actions-runner-system reconcile hr homelab-actions-runner
+'''
+
+# The VolSync tasks expect that:
+#   1. The Flux Kustomization, HelmRelease, PVC, and ReplicationSource all have the same name (e.g. plex).
+#   2. The ReplicationSource and ReplicationDestination use a restic repository.
+#   3. Each app replicates only one PVC.
+
+[tasks.volsync-list]
+description = "List the VolSync snapshots of an app"
+usage = '''
+arg "<app>" help="Name of the app"
+flag "-n --namespace <namespace>" default="default"
+'''
+run = '''
+# A unique Job name per run, so a retry cannot read the output of an earlier Job.
+export NS="$usage_namespace" APP="$usage_app" JOB="list-snapshots-$usage_app-$(date +%s)"
+kubectl --namespace "$NS" get replicationsources "$APP" >/dev/null
+minijinja-cli "$MISE_MONOREPO_ROOT/.mise/templates/volsync/list-snapshots.yaml.j2" | kubectl --namespace "$NS" create --filename -
+trap 'kubectl --namespace "$NS" delete job "$JOB" --ignore-not-found' EXIT
+if ! kubectl --namespace "$NS" wait "job/$JOB" --for=condition=complete --timeout=5m; then
+    kubectl --namespace "$NS" logs "job/$JOB" || true
+    echo "ERROR: job $JOB did not complete" >&2
+    exit 1
+fi
+kubectl --namespace "$NS" logs "job/$JOB"
+'''
+
+[tasks.volsync-restore]
+description = "Restore an app from a VolSync snapshot"
+usage = '''
+arg "<app>" help="Name of the app"
+arg "<previous>" help="Number of snapshots back to restore from"
+flag "-n --namespace <namespace>" default="default"
+'''
+confirm = { message = "Restore {{ usage.namespace }}/{{ usage.app }} from snapshot {{ usage.previous }}? This replaces the data in its PVC.", default = "no" }
+run = '''
+shopt -s inherit_errexit
+fail() { echo "ERROR: $*" >&2; exit 1; }
+# PREVIOUS counts back from the newest snapshot as of RESTORE_AS_OF. The task records that
+# time first, right after the confirmation, so a backup that finishes later cannot change
+# which snapshot PREVIOUS selects.
+RESTORE_AS_OF="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+export NS="$usage_namespace" APP="$usage_app" PREVIOUS="$usage_previous" RESTORE_AS_OF
+rd="$APP-manual"
+k() { kubectl --namespace "$NS" "$@"; }
+
+# Preflight: check everything before the app is touched.
+[[ "$PREVIOUS" =~ ^(0|[1-9][0-9]*)$ ]] || fail "previous must be a whole number (0 is the newest snapshot): $PREVIOUS"
+for cmd in flux jq kubectl minijinja-cli; do
+    command -v "$cmd" >/dev/null || fail "missing command: $cmd"
+done
+# --ignore-not-found prints nothing for a missing object but still fails on an API error.
+existing="$(k get replicationdestination "$rd" --ignore-not-found --output=name)"
+[[ -z "$existing" ]] || fail "replicationdestination $NS/$rd already exists from an earlier or running restore. Read its status, then delete it before you run this task again."
+src="replicationsources/$APP"
+field() {
+    local value
+    value="$(k get "$src" --output=jsonpath="{$1}")"
+    [[ -n "$value" ]] || fail "$src has no $1"
+    echo "$value"
+}
+# The task turns Flux and backups back on at the end, so refuse an app that is already
+# suspended or paused on purpose.
+ks_suspend="$(k get kustomizations.kustomize.toolkit.fluxcd.io "$APP" --output=jsonpath='{.spec.suspend}')"
+hr_suspend="$(k get helmreleases.helm.toolkit.fluxcd.io "$APP" --output=jsonpath='{.spec.suspend}')"
+rs_paused="$(k get "$src" --output=jsonpath='{.spec.paused}')"
+[[ "$ks_suspend" != "true" ]] || fail "kustomization $NS/$APP is already suspended"
+[[ "$hr_suspend" != "true" ]] || fail "helmrelease $NS/$APP is already suspended"
+[[ "$rs_paused" != "true" ]] || fail "$src is already paused"
+CLAIM="$(field .spec.sourcePVC)"
+ACCESS_MODES="$(field .spec.restic.accessModes)"
+STORAGE_CLASS_NAME="$(field .spec.restic.storageClassName)"
+PUID="$(field .spec.restic.moverSecurityContext.runAsUser)"
+PGID="$(field .spec.restic.moverSecurityContext.runAsGroup)"
+export CLAIM ACCESS_MODES STORAGE_CLASS_NAME PUID PGID
+if [[ -n "$(k get deployment "$APP" --ignore-not-found --output=name)" ]]; then
+    controller=deployment kind=Deployment
+elif [[ -n "$(k get statefulset "$APP" --ignore-not-found --output=name)" ]]; then
+    controller=statefulset kind=StatefulSet
+else
+    fail "no deployment or statefulset named $NS/$APP"
+fi
+# An HPA can scale the app back up during the restore, so the task deletes the HPAs that
+# target it and lets the Flux Kustomization recreate them. An HPA that Flux does not manage
+# would not come back, so the task stops for one.
+hpas_json="$(k get horizontalpodautoscalers --output=json)"
+hpas="$(jq -r --arg kind "$kind" --arg app "$APP" \
+    '.items[] | select(.spec.scaleTargetRef.kind == $kind and .spec.scaleTargetRef.name == $app) | .metadata.name' <<<"$hpas_json")"
+unmanaged="$(jq -r --arg kind "$kind" --arg app "$APP" \
+    '.items[] | select(.spec.scaleTargetRef.kind == $kind and .spec.scaleTargetRef.name == $app)
+     | select(.metadata.labels["kustomize.toolkit.fluxcd.io/name"] != $app) | .metadata.name' <<<"$hpas_json")"
+[[ -z "$unmanaged" ]] || fail "HPA not managed by the $APP Kustomization targets $kind/$APP: $unmanaged"
+manifest="$(minijinja-cli "$MISE_MONOREPO_ROOT/.mise/templates/volsync/replicationdestination.yaml.j2")"
+k create --dry-run=server --filename - <<<"$manifest" >/dev/null
+# A running backup started before RESTORE_AS_OF, so its snapshot would count once it
+# finishes. Refuse to start while a backup runs.
+sync_status() {
+    local status
+    status="$(k get "$src" --output=jsonpath='{.status.conditions[?(@.type=="Synchronizing")].status}')"
+    [[ "$status" == "True" || "$status" == "False" ]] || fail "$src has no clear Synchronizing status: '${status:-none}'"
+    echo "$status"
+}
+# Plain assignments, because bash ignores a failed command inside [[ "$(...)" ]].
+status="$(sync_status)"
+[[ "$status" == "False" ]] || fail "a backup of $APP is running. Run this task again after it finishes."
+
+# From here on, a failure prints recovery steps for the phase that the task reached.
+phase=suspend
+resume_steps() {
+    cat >&2 <<EOF
+  kubectl --namespace $NS patch replicationsource $APP --type merge -p '{"spec":{"paused":null}}'
+  flux --namespace $NS resume kustomization $APP
+  flux --namespace $NS resume helmrelease $APP
+  flux --namespace $NS reconcile helmrelease $APP --force
+EOF
+}
+recover() {
+    local code=$?
+    [[ $code -eq 0 ]] && return
+    echo "ERROR: the restore of $NS/$APP stopped in phase '$phase' (exit $code)." >&2
+    case "$phase" in
+        suspend)
+            echo "The restore did not start, so the PVC data did not change. To undo the suspension:" >&2
+            resume_steps
+            ;;
+        conflict)
+            echo "Another restore created replicationdestination $NS/$rd first and may still write to the PVC." >&2
+            echo "Do not delete it and do not resume the app. That restore resumes the app when it finishes." >&2
+            ;;
+        restore)
+            echo "The restore may have started, so the PVC may hold a partial restore. The app stays down." >&2
+            echo "Read the restore status. NotFound means the restore never started and the PVC is unchanged:" >&2
+            echo "  kubectl --namespace $NS get replicationdestination $rd --output yaml" >&2
+            echo "Restore again, or when the data is fine, delete the ReplicationDestination and resume:" >&2
+            echo "  kubectl --namespace $NS delete replicationdestination $rd" >&2
+            resume_steps
+            ;;
+        resume)
+            echo "The restore succeeded, but the app did not come back. Finish these steps:" >&2
+            resume_steps
+            [[ -z "$hpas" ]] || echo "Then make sure that these HPAs exist again: $hpas" >&2
+            ;;
+    esac
+}
+trap recover EXIT
+
+# Suspend Flux, then pause backups, so a scheduled backup cannot capture a partial restore.
+# A backup can start between the preflight and the pause, so check again after the pause.
+flux --namespace "$NS" suspend kustomization "$APP"
+flux --namespace "$NS" suspend helmrelease "$APP"
+k patch replicationsource "$APP" --type merge -p '{"spec":{"paused":true}}'
+status="$(sync_status)"
+[[ "$status" == "False" ]] || fail "a backup of $APP started before the pause"
+active="$(k get job "volsync-src-$APP" --ignore-not-found --output=jsonpath='{.status.active}')"
+[[ -z "$active" || "$active" == "0" ]] || fail "the backup job volsync-src-$APP is still active"
+for hpa in $hpas; do
+    k delete horizontalpodautoscaler "$hpa"
+done
+k scale "$controller/$APP" --replicas 0
+k wait pod --for=delete --selector="app.kubernetes.io/name=$APP" --timeout=5m
+users="$(k get pods --output=json | jq -r --arg claim "$CLAIM" \
+    '.items[] | select(any(.spec.volumes[]?; .persistentVolumeClaim.claimName == $claim)) | .metadata.name')"
+[[ -z "$users" ]] || fail "pods still mount PVC $CLAIM: $users"
+
+# Restore. create fails if another restore made the ReplicationDestination in the meantime,
+# so the mover status read below belongs to this restore. VolSync deletes the mover pod when
+# the job completes, so the task reads the log and the result from the status.
+# The phase is "restore" before the request, because a failed response does not prove that
+# the API server rejected it. The restore may be running even when create reports an error.
+phase=restore
+if ! created="$(k create --filename - <<<"$manifest" 2>&1)"; then
+    [[ "$created" != *AlreadyExists* ]] || phase=conflict
+    fail "$created"
+fi
+echo "$created"
+deadline=$((SECONDS + 120 * 60))
+until result="$(k get replicationdestination "$rd" --output=jsonpath='{.status.latestMoverStatus.result}')" && [[ -n "$result" ]]; do
+    (( SECONDS < deadline )) || fail "the restore did not finish within 120 minutes"
+    sleep 10
+done
+k get replicationdestination "$rd" --output=jsonpath='{.status.latestMoverStatus.logs}'
+echo
+[[ "$result" == "Successful" ]] || fail "the restore finished with result: $result"
+
+# Resume. Resuming the Kustomization reconciles it, which recreates the deleted HPAs.
+phase=resume
+k delete replicationdestination "$rd"
+k patch replicationsource "$APP" --type merge -p '{"spec":{"paused":null}}'
+flux --namespace "$NS" resume kustomization "$APP"
+flux --namespace "$NS" resume helmrelease "$APP"
+flux --namespace "$NS" reconcile helmrelease "$APP" --force
+for hpa in $hpas; do
+    k wait --for=create "horizontalpodautoscaler/$hpa" --timeout=5m
+    echo "HPA $hpa is back"
+done
+k wait pod --for=condition=ready --selector="app.kubernetes.io/name=$APP" --timeout=5m
+'''
+
+[tasks.volsync-snapshot]
+description = "Take a VolSync snapshot of an app"
+usage = '''
+arg "<app>" help="Name of the app"
+flag "-n --namespace <namespace>" default="default"
+'''
+run = '''
+shopt -s inherit_errexit
+fail() { echo "ERROR: $*" >&2; exit 1; }
+k() { kubectl --namespace "$usage_namespace" "$@"; }
+src="replicationsources/$usage_app"
+paused="$(k get "$src" --output=jsonpath='{.spec.paused}')"
+[[ "$paused" != "true" ]] || fail "$src is paused, so VolSync will not run the snapshot"
+# VolSync sets status.lastManualSync to the trigger value when that snapshot finishes, so a
+# unique trigger tells this snapshot apart from a scheduled one.
+trigger="manual-$(date +%s)"
+k patch "$src" --type merge -p "{\"spec\":{\"trigger\":{\"manual\":\"$trigger\"}}}"
+deadline=$((SECONDS + 120 * 60))
+while :; do
+    last="$(k get "$src" --output=jsonpath='{.status.lastManualSync}')"
+    [[ "$last" != "$trigger" ]] || break
+    (( SECONDS < deadline )) || fail "the snapshot did not finish within 120 minutes"
+    sleep 10
+done
+result="$(k get "$src" --output=jsonpath='{.status.latestMoverStatus.result}')"
+k get "$src" --output=jsonpath='{.status.latestMoverStatus.logs}'
+echo
+[[ "$result" == "Successful" ]] || fail "the snapshot finished with result: ${result:-none}"
+'''
+
+[tasks.volsync-state]
+description = "Suspend or resume VolSync"
+usage = '''
+arg "<state>" help="suspend or resume" {
+  choices "suspend" "resume"
+}
+'''
+# The volsync Kustomization includes the zeroscaler HPA, which can scale the controller back
+# up. Suspend deletes it, and resume lets the Kustomization recreate it.
+run = '''
+k() { kubectl --namespace volsync-system "$@"; }
+if [[ "$usage_state" == "suspend" ]]; then
+    flux --namespace volsync-system suspend kustomization volsync
+    flux --namespace volsync-system suspend helmrelease volsync
+    k delete horizontalpodautoscaler volsync --ignore-not-found
+    k scale deployment volsync --replicas 0
+    k wait pod --for=delete --selector=app.kubernetes.io/name=volsync --timeout=5m
+    echo "VolSync is suspended"
+else
+    flux --namespace volsync-system resume kustomization volsync
+    flux --namespace volsync-system resume helmrelease volsync
+    k scale deployment volsync --replicas 1
+    k wait --for=create horizontalpodautoscaler/volsync --timeout=5m
+    k rollout status deployment volsync --timeout=5m
+    echo "VolSync is running, and its HPA is back"
+fi
+'''
+
+[tasks.volsync-unlock]
+description = "Unlock the restic repository of an app"
+usage = '''
+arg "<app>" help="Name of the app"
+flag "-n --namespace <namespace>" default="default"
+flag "--all" help="Remove all locks, not only stale ones (restic unlock --remove-all)"
+'''
+confirm = { message = "Unlock the restic repository of {{ usage.namespace }}/{{ usage.app }}{% if usage.all %} and remove ALL locks, including those of running backups{% endif %}?", default = "no" }
+run = '''
+shopt -s inherit_errexit
+fail() { echo "ERROR: $*" >&2; exit 1; }
+# A unique Job name per run, so a retry cannot read the output of an earlier Job.
+export NS="$usage_namespace" APP="$usage_app" JOB="volsync-unlock-$usage_app-$(date +%s)"
+k() { kubectl --namespace "$NS" "$@"; }
+# Plain "restic unlock" removes only stale locks. --remove-all also removes the locks of a
+# backup or restore that is running, which can break it, so refuse while one runs.
+export RESTIC_ARGS='["unlock"]'
+[[ "${usage_all:-false}" != "true" ]] || RESTIC_ARGS='["unlock", "--remove-all"]'
+k get replicationsources "$APP" >/dev/null
+jobs_json="$(k get jobs --output=json)"
+running="$(jq -r --arg app "$APP" '.items[]
+    | select(.metadata.name == "volsync-src-\($app)" or (.metadata.name | startswith("volsync-dst-\($app)-")))
+    | select((.status.active // 0) > 0) | .metadata.name' <<<"$jobs_json")"
+[[ -z "$running" ]] || fail "VolSync jobs of $APP are running, so their locks are not stale: $running"
+minijinja-cli "$MISE_MONOREPO_ROOT/.mise/templates/volsync/unlock.yaml.j2" | k create --filename -
+trap 'kubectl --namespace "$NS" delete job "$JOB" --ignore-not-found' EXIT
+if ! k wait "job/$JOB" --for=condition=complete --timeout=5m; then
+    k logs "job/$JOB" || true
+    fail "job $JOB did not complete"
+fi
+k logs "job/$JOB"
+'''
