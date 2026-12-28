@@ -28,3 +28,28 @@ spec:
     name: thelounge
   targetNamespace: *namespace
   wait: true
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: thelounge-backup
+  namespace: default
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: thelounge
+    - name: kopiur-repository
+      namespace: kopiur-system
+  interval: 1h
+  path: ./kubernetes/apps/default/thelounge/backup
+  postBuild:
+    substitute:
+      APP: thelounge
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: thelounge
+  targetNamespace: default
+  wait: true
