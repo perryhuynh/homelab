@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       qbittorrent:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -65,6 +66,16 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
     defaultPodOptions:
       affinity:
         nodeAffinity:
@@ -89,8 +100,6 @@ spec:
             [qbittorrent]
             addr = "http://localhost:80"
     persistence:
-      config:
-        existingClaim: "{{ .Release.Name }}"
       config-file:
         type: configMap
         identifier: config

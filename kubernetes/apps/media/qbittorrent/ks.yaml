@@ -12,7 +12,7 @@ spec:
   components:
     - ../../../../components/authelia
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
     - ../../../../components/zeroscaler
   dependsOn:
     - name: prometheus-adapter
@@ -21,15 +21,13 @@ spec:
       namespace: rook-ceph
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/media/qbittorrent/app
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 5Gi
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: config-qbittorrent-0
+      CONTROLLER: StatefulSet
   prune: true
   sourceRef:
     kind: ExternalArtifact
