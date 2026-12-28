@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       plex:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -66,6 +67,16 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 100Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
     defaultPodOptions:
       affinity:
         nodeAffinity:
@@ -89,8 +100,6 @@ spec:
         supplementalGroups:
           - 44
     persistence:
-      config:
-        existingClaim: plex
       cache:
         existingClaim: plex-cache
         globalMounts:
