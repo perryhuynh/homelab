@@ -18,14 +18,3 @@ generatorOptions:
   disableNameSuffixHash: true
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
-patches:
-  - patch: |
-      - op: replace
-        path: /spec/mover/cache
-        value:
-          mode: Persistent
-          capacity: 15Gi
-          storageClassName: ceph-block
-    target:
-      group: kopiur.home-operations.com
-      kind: SnapshotPolicy
