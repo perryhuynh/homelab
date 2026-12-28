@@ -11,24 +11,19 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: plex
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/media/miru/app
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 5Gi
-      VOLSYNC_PUID: "10001"
-      VOLSYNC_PGID: "10001"
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: data-miru-0
       KOPIUR_PUID: "10001"
       KOPIUR_PGID: "10001"
   prune: true
