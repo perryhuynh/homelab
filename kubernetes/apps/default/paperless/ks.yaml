@@ -12,7 +12,7 @@ spec:
   components:
     - ../../../../components/valkey
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
   dependsOn:
     - name: paperless-database
     - name: paperless-gotenberg
@@ -21,17 +21,12 @@ spec:
       namespace: rook-ceph
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/default/paperless/app
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 5Gi
-      VOLSYNC_UID: "1000"
-      VOLSYNC_GID: "1000"
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: config-paperless-0
   prune: true
   sourceRef:
     kind: ExternalArtifact
