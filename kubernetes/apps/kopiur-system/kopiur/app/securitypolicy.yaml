@@ -9,8 +9,8 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: kopiur-ui
-  # Envoy logs the user in with Authelia and stores the ID token in a cookie.
-  # Only the admins group can log in (authorization_policies.kopiur in Authelia).
+  # Envoy logs the user in with Authelia. Only the admins group can log in
+  # (authorization_policies.kopiur in Authelia).
   oidc:
     provider:
       issuer: https://auth.perryhuynh.com
@@ -20,12 +20,15 @@ spec:
       name: kopiur-ui-oidc
     redirectURL: https://kopiur.perryhuynh.com/oauth2/callback
     logoutPath: /logout
-    cookieNames:
-      idToken: IdToken-kopiur-ui
+    # The ID token cookie is encrypted, so the jwt provider cannot read it.
+    # Envoy forwards the plain ID token in this header to the jwt provider,
+    # which runs after the OIDC filter.
+    forwardIDToken:
+      header: x-kopiur-id-token
     scopes: ["openid", "offline_access", "profile", "email", "groups"]
-  # The jwt provider checks the ID token cookie and copies its claims into the
-  # headers that the console reads (ui.auth in the HelmRelease). Envoy
-  # base64-encodes the groups list, so the console uses groupsFormat base64Json.
+  # The jwt provider checks the ID token and copies its claims into the headers
+  # that the console reads (ui.auth in the HelmRelease). Envoy base64-encodes
+  # the groups list, so the console uses groupsFormat base64Json.
   jwt:
     providers:
       - name: authelia
@@ -33,8 +36,8 @@ spec:
         remoteJWKS:
           uri: https://auth.perryhuynh.com/jwks.json
         extractFrom:
-          cookies:
-            - IdToken-kopiur-ui
+          headers:
+            - name: x-kopiur-id-token
         claimToHeaders:
           - claim: preferred_username
             header: x-user-username
