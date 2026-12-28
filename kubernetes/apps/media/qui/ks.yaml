@@ -11,7 +11,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
     - ../../../../components/zeroscaler
   dependsOn:
     - name: authelia
@@ -23,15 +23,13 @@ spec:
     - name: qbittorrent
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/media/qui/app
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 2Gi
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: config-qui-0
+      CONTROLLER: StatefulSet
   prune: true
   sourceRef:
     kind: ExternalArtifact
