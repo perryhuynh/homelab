@@ -11,7 +11,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
@@ -19,16 +19,12 @@ spec:
     - name: sonarr
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/media/recyclarr/app
   postBuild:
     substitute:
       APP: *app
-      VOLSYNC_CAPACITY: 1Gi
-      VOLSYNC_SCHEDULE: "0 0 * * *"
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: recyclarr-data
   prune: true
   sourceRef:
     kind: ExternalArtifact
