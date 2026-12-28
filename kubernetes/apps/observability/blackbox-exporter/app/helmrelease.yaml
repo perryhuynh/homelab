@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 13.0.0
+        tag: 13.0.1
       url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
   values:
     fullnameOverride: blackbox-exporter
