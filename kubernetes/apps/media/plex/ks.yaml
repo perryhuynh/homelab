@@ -12,7 +12,7 @@ spec:
   components:
     - ../../../../components/gatus/external
     - ../../../../components/kopiur/backup
-    - ../../../../components/volsync
+    - ../../../../components/kopiur/restore
     - ../../../../components/zeroscaler
   dependsOn:
     - name: intel-gpu-resource-driver
@@ -23,8 +23,6 @@ spec:
       namespace: rook-ceph
     - name: kopiur-repository
       namespace: kopiur-system
-    - name: volsync
-      namespace: volsync-system
   interval: 1h
   path: ./kubernetes/apps/media/plex/app
   prune: true
@@ -32,8 +30,8 @@ spec:
     substitute:
       APP: *app
       GATUS_PATH: /identity
-      VOLSYNC_CAPACITY: 100Gi
-      KOPIUR_CLAIM: *app
+      KOPIUR_CLAIM: config-plex-0
+      CONTROLLER: StatefulSet
     substituteFrom:
       - kind: Secret
         name: plex
