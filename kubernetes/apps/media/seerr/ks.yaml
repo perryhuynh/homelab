@@ -12,6 +12,7 @@ spec:
   components:
     - ../../../../components/anubis
     - ../../../../components/gatus/external
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
     - ../../../../components/zeroscaler
   dependsOn:
@@ -22,6 +23,8 @@ spec:
     - name: plex
     - name: radarr
     - name: sonarr
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
@@ -33,6 +36,7 @@ spec:
       GATUS_SUBDOMAIN: canyouadd
       GATUS_PATH: /api/v1/status
       VOLSYNC_CAPACITY: 1Gi
+      KOPIUR_CLAIM: *app
   prune: true
   sourceRef:
     kind: ExternalArtifact

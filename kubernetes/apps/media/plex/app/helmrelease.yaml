@@ -116,6 +116,8 @@ spec:
         advancedMounts:
           plex:
             app:
+              - path: /config/Library/Application Support/Plex Media Server/Crash Reports
+                subPath: crash-reports
               - path: /config/Library/Application Support/Plex Media Server/Logs
                 subPath: logs
               - path: /transcode

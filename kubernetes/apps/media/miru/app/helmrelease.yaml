@@ -56,6 +56,16 @@ spec:
       enabled: false
     persistence:
       existingClaim: *app
+    # Kopiur backs up the database, so Miru's own daily copies are not needed.
+    backup:
+      autoEnabled: false
+    # The artwork cache is downloaded again on demand.
+    extraVolumes:
+      - name: cache
+        emptyDir: {}
+    extraVolumeMounts:
+      - name: cache
+        mountPath: /data/cache
     extraEnv:
       - name: TZ
         value: America/Los_Angeles

@@ -11,6 +11,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/valkey
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
   dependsOn:
     - name: paperless-database
@@ -18,6 +19,8 @@ spec:
     - name: paperless-tika
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
@@ -28,6 +31,7 @@ spec:
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"
+      KOPIUR_CLAIM: *app
   prune: true
   sourceRef:
     kind: ExternalArtifact
