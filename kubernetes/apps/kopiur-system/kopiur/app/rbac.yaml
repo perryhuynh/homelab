@@ -41,3 +41,21 @@ subjects:
   - apiGroup: rbac.authorization.k8s.io
     kind: Group
     name: admins
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/rbac.authorization.k8s.io/rolebinding_v1.json
+# The file browser. Sessions for the nas ClusterRepository run in kopiur-system.
+# The session pod holds the repository password, so this grant exposes it.
+# The chart's kopiur-ui-browse-exec policy (ui.rbac.execPolicy) limits exec by
+# admins to kopiur-browse-* pods running kopia.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kopiur-ui-browse
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kopiur-ui-browse
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: admins
