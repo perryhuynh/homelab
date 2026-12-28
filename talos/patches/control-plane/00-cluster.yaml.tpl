@@ -24,7 +24,7 @@ certExtraSANs:
 extraArgs:
   # https://kubernetes.io/docs/tasks/extend-kubernetes/configure-aggregation-layer/
   enable-aggregator-routing: "true"
-  feature-gates: HPAScaleToZero=true,ImageVolume=true
+  feature-gates: CrossNamespaceVolumeDataSource=true,HPAScaleToZero=true,ImageVolume=true
 ---
 apiVersion: v1alpha1
 kind: KubeAdmissionControlConfig
@@ -36,7 +36,7 @@ kind: KubeControllerManagerConfig
 image: registry.k8s.io/kube-controller-manager:{{ .KubernetesVersion }}
 extraArgs:
   bind-address: 0.0.0.0
-  feature-gates: HPAScaleToZero=true
+  feature-gates: CrossNamespaceVolumeDataSource=true,HPAScaleToZero=true
 ---
 apiVersion: v1alpha1
 kind: KubeCoreDNSConfig
