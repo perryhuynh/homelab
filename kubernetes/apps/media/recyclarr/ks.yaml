@@ -10,12 +10,15 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   components:
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: radarr
     - name: sonarr
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
@@ -25,6 +28,7 @@ spec:
       APP: *app
       VOLSYNC_CAPACITY: 1Gi
       VOLSYNC_SCHEDULE: "0 0 * * *"
+      KOPIUR_CLAIM: *app
   prune: true
   sourceRef:
     kind: ExternalArtifact

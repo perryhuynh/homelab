@@ -11,12 +11,15 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/authelia
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: multus-networks
       namespace: networking
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
@@ -26,6 +29,7 @@ spec:
       APP: *app
       AUTHELIA_ROUTE: home-assistant-code
       VOLSYNC_CAPACITY: 5Gi
+      KOPIUR_CLAIM: *app
   prune: true
   sourceRef:
     kind: ExternalArtifact

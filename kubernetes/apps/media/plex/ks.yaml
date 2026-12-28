@@ -11,6 +11,7 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/gatus/external
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
     - ../../../../components/zeroscaler
   dependsOn:
@@ -20,9 +21,22 @@ spec:
       namespace: observability
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
+  patches:
+    - patch: |
+        - op: replace
+          path: /spec/mover/cache
+          value:
+            mode: Persistent
+            capacity: 15Gi
+            storageClassName: ceph-block
+      target:
+        group: kopiur.home-operations.com
+        kind: SnapshotPolicy
   path: ./kubernetes/apps/media/plex/app
   prune: true
   postBuild:
@@ -30,6 +44,7 @@ spec:
       APP: *app
       GATUS_PATH: /identity
       VOLSYNC_CAPACITY: 100Gi
+      KOPIUR_CLAIM: *app
     substituteFrom:
       - kind: Secret
         name: plex

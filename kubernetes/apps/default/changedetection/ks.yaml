@@ -11,10 +11,13 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/authelia
+    - ../../../../components/kopiur/backup
     - ../../../../components/volsync
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: kopiur-repository
+      namespace: kopiur-system
     - name: volsync
       namespace: volsync-system
   interval: 1h
@@ -23,6 +26,7 @@ spec:
     substitute:
       APP: *app
       VOLSYNC_CAPACITY: 10Gi
+      KOPIUR_CLAIM: *app
   prune: true
   sourceRef:
     kind: ExternalArtifact
