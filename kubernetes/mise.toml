@@ -346,3 +346,55 @@ if ! k wait "job/$JOB" --for=condition=complete --timeout=5m; then
 fi
 k logs "job/$JOB"
 '''
+
+# The Kopiur tasks use the kubectl-kopiur plugin. Install it with: kubectl krew install kopiur
+
+[tasks.kopiur-status]
+description = "Show the Kopiur repositories, policies, and schedules"
+run = 'kubectl kopiur status'
+
+[tasks.kopiur-doctor]
+description = "Diagnose the Kopiur installation"
+run = 'kubectl kopiur doctor'
+
+[tasks.kopiur-list]
+description = "List the Kopiur snapshots of all apps, or of one namespace"
+usage = 'flag "-n --namespace <namespace>" help="Only this namespace"'
+run = '''
+if [[ -n "${usage_namespace:-}" ]]; then
+    kubectl kopiur snapshots list --namespace "$usage_namespace"
+else
+    kubectl kopiur snapshots list --all-namespaces
+fi
+'''
+
+[tasks.kopiur-snapshot]
+description = "Take a Kopiur snapshot of an app"
+usage = '''
+arg "<app>" help="Name of the app, which is also the name of its SnapshotPolicy"
+flag "-n --namespace <namespace>" default="default"
+'''
+run = 'kubectl kopiur snapshot now --namespace "$usage_namespace" --policy "$usage_app" --wait'
+
+[tasks.kopiur-maintenance]
+description = "Run Kopiur repository maintenance now"
+usage = '''
+arg "[repository]" help="Name of the Maintenance object" default="nas"
+flag "--full" help="Run a full maintenance instead of a quick one"
+'''
+run = '''
+args=(--namespace kopiur-system --wait)
+[[ "${usage_full:-false}" != "true" ]] || args+=(--full)
+kubectl kopiur maintenance run "${args[@]}" "$usage_repository"
+'''
+
+[tasks.kopiur-state]
+description = "Suspend or resume the Kopiur backups of an app"
+usage = '''
+arg "<state>" help="suspend or resume" {
+  choices "suspend" "resume"
+}
+arg "<app>" help="Name of the app, which is also the name of its SnapshotSchedule"
+flag "-n --namespace <namespace>" default="default"
+'''
+run = 'kubectl kopiur "$usage_state" --namespace "$usage_namespace" schedule "$usage_app"'
