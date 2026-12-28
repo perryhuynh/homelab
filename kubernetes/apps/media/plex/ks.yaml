@@ -26,17 +26,6 @@ spec:
     - name: volsync
       namespace: volsync-system
   interval: 1h
-  patches:
-    - patch: |
-        - op: replace
-          path: /spec/mover/cache
-          value:
-            mode: Persistent
-            capacity: 15Gi
-            storageClassName: ceph-block
-      target:
-        group: kopiur.home-operations.com
-        kind: SnapshotPolicy
   path: ./kubernetes/apps/media/plex/app
   prune: true
   postBuild:
