@@ -9,4 +9,5 @@ resources:
   - ./httproute.yaml
   - ./httproutefilter.yaml
   - ./password.yaml
+  - ./rbac.yaml
   - ./securitypolicy.yaml
