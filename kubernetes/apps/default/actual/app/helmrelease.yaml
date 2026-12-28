@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       actual:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -68,6 +69,18 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 1Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                - path: /data
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -75,11 +88,6 @@ spec:
         runAsUser: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    persistence:
-      config:
-        existingClaim: *app
-        globalMounts:
-          - path: /data
     route:
       app:
         hostnames:
