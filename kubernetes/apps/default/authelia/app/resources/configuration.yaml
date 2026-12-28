@@ -79,6 +79,11 @@ identity_providers:
         rules:
           - policy: two_factor
             subject: group:admins
+      kopiur:
+        default_policy: deny
+        rules:
+          - policy: two_factor
+            subject: group:admins
       mcp:
         # MCP tokens are only issued to admins at login (not re-checked on refresh;
         # agentgateway re-checks the groups claim on every call)
@@ -97,6 +102,8 @@ identity_providers:
       flux-operator:
         id_token: [groups, email, email_verified, name, preferred_username]
       grafana:
+        id_token: [groups, email, email_verified, name, preferred_username]
+      kopiur:
         id_token: [groups, email, email_verified, name, preferred_username]
       mcp:
         # groups are re-read on every token request (including refresh); agentgateway
@@ -147,6 +154,21 @@ identity_providers:
         redirect_uris: ["https://grafana.perryhuynh.com/login/generic_oauth"]
         claims_policy: grafana
         userinfo_signed_response_alg: none
+      # Envoy Gateway logs users in to the Kopiur console (SecurityPolicy oidc)
+      - client_name: kopiur
+        client_id: {{ env "KOPIUR_OAUTH_CLIENT_ID" | quote }}
+        client_secret: {{ env "KOPIUR_OAUTH_CLIENT_SECRET" | quote }}
+        public: false
+        token_endpoint_auth_method: client_secret_basic
+        require_pkce: true
+        pkce_challenge_method: S256
+        authorization_policy: kopiur
+        pre_configured_consent_duration: 1y
+        scopes: ["openid", "offline_access", "profile", "email", "groups"]
+        grant_types: ["authorization_code", "refresh_token"]
+        response_types: ["code"]
+        redirect_uris: ["https://kopiur.perryhuynh.com/oauth2/callback"]
+        claims_policy: kopiur
       # MCP clients (Claude Code) authenticating to agentgateway at mcp.perryhuynh.com
       - client_name: mcp
         client_id: mcp

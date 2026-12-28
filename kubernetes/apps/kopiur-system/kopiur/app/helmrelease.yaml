@@ -35,7 +35,23 @@ spec:
       serviceMonitor:
         enabled: true
     ui:
-      enabled: false
+      enabled: true
+      # Envoy sets these headers from the Authelia ID token (securitypolicy.yaml).
+      auth:
+        userHeader: x-user-username
+        groupsHeader: x-user-groups
+        groupsFormat: base64Json
+        emailHeader: x-user-email
+        # Envoy sends this token (httproutefilter.yaml).
+        proxySecret:
+          existingSecret: kopiur-ui-proxy-token
+      rbac:
+        # The file browser stays off: browse access exposes the repository password.
+        bindings:
+          - role: user
+            groups: [admins]
+      serviceMonitor:
+        enabled: true
     # Self-managed TLS grants the controller cluster-wide Secret creation.
     webhook:
       tls:

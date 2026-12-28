@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: kopiur-ui
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kopiur-ui
+  # Envoy logs the user in with Authelia and stores the ID token in a cookie.
+  # Only the admins group can log in (authorization_policies.kopiur in Authelia).
+  oidc:
+    provider:
+      issuer: https://auth.perryhuynh.com
+    clientIDRef:
+      name: kopiur-ui-oidc
+    clientSecret:
+      name: kopiur-ui-oidc
+    redirectURL: https://kopiur.perryhuynh.com/oauth2/callback
+    logoutPath: /logout
+    cookieNames:
+      idToken: IdToken-kopiur-ui
+    scopes: ["openid", "offline_access", "profile", "email", "groups"]
+  # The jwt provider checks the ID token cookie and copies its claims into the
+  # headers that the console reads (ui.auth in the HelmRelease). Envoy
+  # base64-encodes the groups list, so the console uses groupsFormat base64Json.
+  jwt:
+    providers:
+      - name: authelia
+        issuer: https://auth.perryhuynh.com
+        remoteJWKS:
+          uri: https://auth.perryhuynh.com/jwks.json
+        extractFrom:
+          cookies:
+            - IdToken-kopiur-ui
+        claimToHeaders:
+          - claim: preferred_username
+            header: x-user-username
+          - claim: groups
+            header: x-user-groups
+          - claim: email
+            header: x-user-email
