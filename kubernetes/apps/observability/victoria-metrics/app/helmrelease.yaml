@@ -46,7 +46,7 @@ spec:
     defaultRules:
       groups:
         # These rules return no data while no pods are being scheduled, so
-        # RecordingRulesNoData flaps between the hourly VolSync runs. Nothing reads them.
+        # RecordingRulesNoData flaps between the hourly Kopiur backups. Nothing reads them.
         kube-scheduler.rules:
           enabled: false
     defaultDashboards:

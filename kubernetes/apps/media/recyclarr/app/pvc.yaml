@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/v1/persistentvolumeclaim.json
 # Recyclarr is a CronJob, so it cannot use a StatefulSet volumeClaimTemplate. A
 # Kopiur populator fills this PVC from the latest snapshot of the recyclarr policy.
-# The name differs from the old VolSync PVC because a PVC data source cannot change.
+# The name differs from the old PVC because a PVC data source cannot change.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
