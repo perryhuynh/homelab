@@ -15,3 +15,4 @@ talosconfig
 Thumbs.db
 AGENTS.md
 CLAUDE.md
+kubeconfig.*

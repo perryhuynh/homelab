@@ -89,3 +89,45 @@ ip="$(mise run //:node-ip "$usage_node")"
 talosctl --nodes "$ip" get machineconfig >/dev/null
 topf upgrade --nodes-filter "^${usage_node}\$" --drain
 '''
+
+[tasks.cert-expiry]
+description = "Show when the Talos and Kubernetes certificates expire"
+run = '''
+shopt -s inherit_errexit
+expiry() { base64 -d | openssl x509 -noout -enddate | sed 's/^notAfter=//'; }
+row() { printf '%-36s %s\n' "$1" "$2"; }
+row "talosconfig client (os:admin)" "$(yq -r '.contexts[.context].crt' "$TALOSCONFIG" | expiry)"
+for user in $(yq -r '.users[] | select(.user."client-certificate-data" != null) | .name' "$KUBECONFIG"); do
+    row "kubeconfig user $user" "$(USER_NAME="$user" yq -r '.users[] | select(.name == strenv(USER_NAME)) | .user."client-certificate-data"' "$KUBECONFIG" | expiry)"
+done
+secrets="$(sops --decrypt secrets.sops.yaml)"
+for ca in $(yq -r '.certs | to_entries[] | select(.value.crt != null) | .key' <<<"$secrets"); do
+    row "CA $ca" "$(CA="$ca" yq -r '.certs[strenv(CA)].crt' <<<"$secrets" | expiry)"
+done
+'''
+
+[tasks.renew-certs]
+description = "Renew the talosconfig and kubeconfig admin client certificates"
+run = '''
+shopt -s inherit_errexit
+# Write both files to temporary copies, and move a copy into place only after it works.
+# The kubeconfig copy starts from the existing file, so other contexts in it stay.
+tc_tmp="$(mktemp talosconfig.XXXXXX)"
+kc_tmp="$(mktemp "$KUBECONFIG.XXXXXX")"
+trap 'rm -f "$tc_tmp" "$kc_tmp"' EXIT
+
+topf talosconfig > "$tc_tmp"
+test -s "$tc_tmp"
+talosctl --talosconfig "$tc_tmp" version >/dev/null
+controller="$(yq -r '.contexts[.context].endpoints[0]' "$tc_tmp")"
+
+cat "$KUBECONFIG" > "$kc_tmp"
+talosctl --talosconfig "$tc_tmp" --nodes "$controller" kubeconfig "$kc_tmp" \
+    --force --force-context-name admin@kubernetes
+KUBECONFIG="$kc_tmp" kubectl --context admin@kubernetes get nodes >/dev/null
+
+mv "$tc_tmp" "$TALOSCONFIG"
+mv "$kc_tmp" "$KUBECONFIG"
+echo "Renewed both client certificates:"
+mise run //talos:cert-expiry
+'''

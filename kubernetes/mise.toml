@@ -346,3 +346,16 @@ if ! k wait "job/$JOB" --for=condition=complete --timeout=5m; then
 fi
 k logs "job/$JOB"
 '''
+
+# Install the kubectl-kopiur plugin first: kubectl krew install kopiur
+[tasks.kopiur-maintenance]
+description = "Run Kopiur repository maintenance now"
+usage = '''
+arg "[repository]" help="Name of the Maintenance object" default="nas"
+flag "--full" help="Run a full maintenance instead of a quick one"
+'''
+run = '''
+args=(--namespace kopiur-system --wait)
+[[ "${usage_full:-false}" != "true" ]] || args+=(--full)
+kubectl kopiur maintenance run "${args[@]}" "$usage_repository"
+'''
