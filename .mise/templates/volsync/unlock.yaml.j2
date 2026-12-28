@@ -14,7 +14,7 @@ spec:
       containers:
         - name: unlock
           image: mirror.gcr.io/restic/restic:latest
-          args: ["unlock", "--remove-all"]
+          args: {{ ENV.RESTIC_ARGS }}
           envFrom:
             - secretRef:
                 name: {{ ENV.APP }}-volsync-secret
@@ -31,7 +31,7 @@ spec:
             readOnlyRootFilesystem: true
           volumeMounts:
             - name: repository
-              mountPath: /repository
+              mountPath: /mnt/repository
             - mountPath: /.cache
               name: tmpfs
               subPath: cache

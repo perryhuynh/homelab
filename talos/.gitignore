@@ -1,3 +1,4 @@
 clusterconfig/
 output/
 talosconfig
+talosconfig.*

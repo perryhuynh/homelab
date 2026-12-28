@@ -21,7 +21,7 @@ area/kubernetes:
       - any-glob-to-any-file: kubernetes/**/*
       - any-glob-to-any-file: bootstrap/templates/kubernetes/**/*
       - any-glob-to-any-file: bootstrap/tasks/kubernetes/**/*
-area/taskfile:
+area/mise:
   - changed-files:
-      - any-glob-to-any-file: .taskfiles/**/*
-      - any-glob-to-any-file: Taskfile*
+      - any-glob-to-any-file: .mise/**/*
+      - any-glob-to-any-file: "**/mise.toml"

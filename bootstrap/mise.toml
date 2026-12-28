@@ -1,0 +1,113 @@
+[tasks.talos]
+description = "Bootstrap the Talos cluster"
+dir = "{{ config_root }}/../talos"
+run = '''
+test -f "$MISE_MONOREPO_ROOT/.sops.yaml"
+test -f "$SOPS_AGE_KEY_FILE"
+test -f topf.yaml
+# Write generated files to temporary files first, so a failed run leaves no partial file.
+secrets_tmp="$(mktemp secrets.XXXXXX)"
+config_tmp="$(mktemp talosconfig.XXXXXX)"
+trap 'rm -f "$secrets_tmp" "$config_tmp"' EXIT
+if [ ! -f secrets.sops.yaml ]; then
+    topf secrets --confirm=false | sops --filename-override talos/secrets.sops.yaml --encrypt /dev/stdin > "$secrets_tmp"
+    test -s "$secrets_tmp"
+    mv "$secrets_tmp" secrets.sops.yaml
+fi
+topf talosconfig > "$config_tmp"
+test -s "$config_tmp"
+mv "$config_tmp" talosconfig
+topf apply --auto-bootstrap
+until talosctl kubeconfig "$MISE_MONOREPO_ROOT" --force; do sleep 10; done
+'''
+
+[tasks.apps]
+description = "Bootstrap apps into the Talos cluster"
+run = [
+  { task = ":preflight" },
+  { task = ":nodes" },
+  { task = ":namespaces" },
+  { task = ":crds" },
+  { task = ":resources" },
+  { task = ":helmfile" },
+  'echo "The cluster is bootstrapped and Flux is syncing the Git repository"',
+]
+
+# Check the tools, files, cluster access and 1Password before any stage changes the cluster.
+[tasks.preflight]
+hide = true
+run = '''
+fail() { echo "ERROR: $*" >&2; exit 1; }
+for cmd in helmfile kubectl minijinja-cli op yq; do
+    command -v "$cmd" >/dev/null || fail "missing command: $cmd"
+done
+for file in "$KUBECONFIG" helmfile.d/00-crds.yaml helmfile.d/01-apps.yaml resources.yaml.j2; do
+    [[ -f "$file" ]] || fail "missing file: $file"
+done
+kubectl version --request-timeout=10s >/dev/null || fail "cannot reach the Kubernetes API with $KUBECONFIG"
+op user get --me >/dev/null || fail "not signed in to 1Password (run: op signin)"
+'''
+
+# Talos requires the nodes to be 'Ready=False' before applying resources.
+[tasks.nodes]
+hide = true
+run = '''
+if kubectl wait nodes --for=condition=Ready=True --all --timeout=10s &>/dev/null; then
+    echo "Nodes are available and ready, skipping wait for nodes"
+    exit 0
+fi
+deadline=$((SECONDS + 30 * 60))
+until kubectl wait nodes --for=condition=Ready=False --all --timeout=10s &>/dev/null; do
+    if (( SECONDS >= deadline )); then
+        echo "ERROR: the nodes did not become available within 30 minutes" >&2
+        exit 1
+    fi
+    echo "Nodes are not available, retrying in 10 seconds..."
+    sleep 10
+done
+'''
+
+# Create the namespaces before the bootstrap Secrets are applied.
+[tasks.namespaces]
+hide = true
+run = '''
+for dir in "$MISE_MONOREPO_ROOT"/kubernetes/apps/*/; do
+    namespace="$(basename "$dir")"
+    if kubectl get namespace "$namespace" &>/dev/null; then
+        echo "Namespace is up-to-date: $namespace"
+        continue
+    fi
+    kubectl create namespace "$namespace" --dry-run=client --output=yaml |
+        kubectl apply --server-side --filename - >/dev/null
+    echo "Namespace applied: $namespace"
+done
+'''
+
+# Apply the CRDs before the helmfile charts are installed.
+[tasks.crds]
+hide = true
+run = '''
+helmfile --file helmfile.d/00-crds.yaml template --quiet |
+    yq eval-all --exit-status 'select(.kind == "CustomResourceDefinition")' |
+    kubectl apply --server-side --force-conflicts --filename -
+sleep 5
+'''
+
+# Apply the Secrets that the helmfile charts and Flux need, with values from 1Password.
+[tasks.resources]
+hide = true
+run = '''
+op user get --me >/dev/null
+output="$(minijinja-cli resources.yaml.j2 | op inject)"
+test -n "$output"
+if kubectl diff --filename - <<<"$output" &>/dev/null; then
+    echo "Resources are up-to-date"
+    exit 0
+fi
+kubectl apply --server-side --filename - <<<"$output" >/dev/null
+echo "Resources applied"
+'''
+
+[tasks.helmfile]
+hide = true
+run = 'helmfile --file helmfile.d/01-apps.yaml sync --hide-notes'
