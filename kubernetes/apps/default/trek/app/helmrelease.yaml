@@ -21,9 +21,9 @@ spec:
   values:
     controllers:
       trek:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
-        strategy: Recreate
         containers:
           app:
             image:
@@ -85,6 +85,21 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 5Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                - path: /app/data
+                  subPath: data
+                - path: /app/uploads
+                  subPath: uploads
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -93,13 +108,6 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      config:
-        existingClaim: *app
-        globalMounts:
-          - path: /app/data
-            subPath: data
-          - path: /app/uploads
-            subPath: uploads
       tmp:
         type: emptyDir
         medium: Memory
