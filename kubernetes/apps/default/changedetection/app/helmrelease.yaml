@@ -21,6 +21,7 @@ spec:
   values:
     controllers:
       changedetection:
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         defaultContainerOptionsStrategy: merge
@@ -71,6 +72,19 @@ spec:
                 drop:
                   - "ALL"
               readOnlyRootFilesystem: true
+        statefulset:
+          volumeClaimTemplates:
+            - name: config
+              accessMode: ReadWriteOnce
+              size: 10Gi
+              storageClass: ceph-block
+              dataSourceRef:
+                apiGroup: kopiur.home-operations.com
+                kind: Restore
+                name: "{{ .Release.Name }}"
+              globalMounts:
+                - path: /datastore
+                  subPath: changedetection
       browser:
         defaultContainerOptionsStrategy: merge
         defaultContainerOptions:
@@ -129,13 +143,6 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      config:
-        existingClaim: *app
-        advancedMounts:
-          changedetection:
-            app:
-              - path: /datastore
-                subPath: changedetection
       cache:
         existingClaim: changedetection-cache
         advancedMounts:
