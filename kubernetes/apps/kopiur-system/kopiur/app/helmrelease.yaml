@@ -46,10 +46,19 @@ spec:
         proxySecret:
           existingSecret: kopiur-ui-proxy-token
       rbac:
-        # The file browser stays off: browse access exposes the repository password.
         bindings:
           - role: user
             groups: [admins]
+        # The file browser. rbac.yaml binds it in kopiur-system only, because
+        # browse access exposes the repository password.
+        browseRole: true
+        # Only the console's requests carry the admins group. kubectl uses
+        # system:masters, so this policy does not limit it.
+        execPolicy:
+          enabled: true
+          subjects:
+            - kind: Group
+              name: admins
       serviceMonitor:
         enabled: true
     # Self-managed TLS grants the controller cluster-wide Secret creation.
