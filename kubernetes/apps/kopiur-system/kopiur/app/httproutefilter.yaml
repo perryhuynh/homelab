@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/httproutefilter_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: kopiur-ui-proxy-token
+spec:
+  # The console trusts the identity headers only with this token, so a client
+  # that reaches the Service without Envoy cannot pick its own identity.
+  credentialInjection:
+    header: X-Kopiur-Proxy-Token
+    # Replace a token that the browser sends.
+    overwrite: true
+    credential:
+      valueRef:
+        name: kopiur-ui-proxy-token
