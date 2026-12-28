@@ -94,9 +94,9 @@ spec:
                 kind: Restore
                 name: "{{ .Release.Name }}"
     defaultPodOptions:
-      # fixed hostname so /etc/hosts always maps "home-assistant" to the pod IP; HA's
-      # UI-managed http server_host is set to it to avoid listening on the IoT VLAN (eth1)
-      hostname: home-assistant
+      # HA's UI-managed http server_host is set to the StatefulSet pod name, home-assistant-0,
+      # to avoid listening on the IoT VLAN (eth1). /etc/hosts maps that name to the pod IP.
+      # If the name does not resolve, HA starts in recovery mode.
       annotations:
         k8s.v1.cni.cncf.io/networks: |
           [{
