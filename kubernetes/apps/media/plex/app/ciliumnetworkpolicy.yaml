@@ -31,8 +31,6 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: radarr
         - matchLabels:
-            app.kubernetes.io/name: tautulli
-        - matchLabels:
             app.kubernetes.io/name: miru
         - matchLabels:
             app.kubernetes.io/name: plex-auto-languages
