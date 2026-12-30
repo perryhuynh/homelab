@@ -95,7 +95,7 @@ spec:
           exporter:
             image:
               repository: ghcr.io/oliver006/redis_exporter
-              tag: v1.100.0@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9
+              tag: v1.101.0@sha256:84e03303fc739516f5c91f8f7fb272d8976188830dcbb89c4e37eef67333d92a
             env:
               REDIS_ADDR: redis://127.0.0.1:6379
             resources:
