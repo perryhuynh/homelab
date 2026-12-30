@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: cr.agentgateway.dev/agentgateway
-              tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+              tag: v1.9.0@sha256:0901adf21d6f3826ecefb63724e1501704815eb7e60fd09e9382200624f10673
             args: ["-f", "/config/gateway.yaml"]
             envFrom:
               - secretRef:
