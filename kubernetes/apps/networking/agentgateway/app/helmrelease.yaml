@@ -12,7 +12,7 @@ spec:
       interval: 15m
       ref:
         # renovate: datasource=docker depName=cr.agentgateway.dev/charts/agentgateway
-        tag: v1.8.1
+        tag: v1.9.0
       url: oci://cr.agentgateway.dev/charts/agentgateway
   values:
     resources:
