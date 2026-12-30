@@ -12,6 +12,17 @@
       minimumGroupSize: 2,
     },
     {
+      description: "Agentgateway Group",
+      groupName: "Agentgateway",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["/^cr\\.agentgateway\\.dev\\//"],
+      matchUpdateTypes: ["major", "minor", "patch"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 3,
+    },
+    {
       description: "Flux Operator Group",
       groupName: "Flux Operator",
       matchDatasources: ["docker"],
