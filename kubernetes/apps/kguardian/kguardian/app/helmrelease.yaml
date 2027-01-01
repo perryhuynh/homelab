@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 15m
       ref:
-        tag: 1.30.0
+        tag: 1.30.1
       url: oci://ghcr.io/kguardian-dev/charts/kguardian
       verify:
         provider: cosign
